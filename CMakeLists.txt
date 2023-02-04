@@ -1,22 +1,33 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.14.0)
 
-include(CMakeToolsHelpers OPTIONAL)
+set(CMAKE_OSX_DEPLOYMENT_TARGET 10.14 CACHE STRING "")
 
-# set(CMAKE_VERBOSE_MAKEFILE ON) # switch on for verbose building
+set(vst3sdk_SOURCE_DIR ../vst3sdk CACHE PATH "VST3 SDK Installation")
+if(NOT vst3sdk_SOURCE_DIR)
+    message(FATAL_ERROR "Path to VST3 SDK is empty!")
+endif()
 
-project(Smartelectronix)
+project(Smartelectronix VERSION 1.0.0)
 
-enable_testing()
+add_subdirectory(${vst3sdk_SOURCE_DIR} ${PROJECT_BINARY_DIR}/vst3sdk)
+smtg_enable_vst3_sdk()
 
-add_subdirectory(AnechoicRoomSimulator)
-add_subdirectory(Bitmurderer)
-add_subdirectory(Bouncy)
-add_subdirectory(CrazyIvan)
-#add_subdirectory(Cyanide2)
-add_subdirectory(H2O)
-#add_subdirectory(Madshifta)
-add_subdirectory(OnePingOnly)
-add_subdirectory(Smexoscope)
-add_subdirectory(Smexoscope-dark)
 add_subdirectory(SupaPhaser)
-add_subdirectory(SupaTrigga)
+
+smtg_add_vst3plugin(Bram-Smartelectronix
+	vst3/factory.cpp
+	vst3/normplain.h
+	vst3/paramdesc.h
+	vst3/parameter.cpp
+	vst3/parameter.h
+)
+
+target_compile_features(Bram-Smartelectronix
+    PUBLIC
+        cxx_std_17
+)
+
+target_link_libraries(Bram-Smartelectronix PRIVATE 
+	sdk 
+	SupaPhaser
+)

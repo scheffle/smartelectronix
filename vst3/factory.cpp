@@ -1,0 +1,43 @@
+/* This file is part of bram-smartelectronix plug-in collection.
+bram-smartelectronix plug-in collection is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free Software Foundation,
+either version 3 of the License, or (at your option) any later version. Foobar is distributed in the
+hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+details. You should have received a copy of the GNU General Public License along with Foobar. If
+not, see <https://www.gnu.org/licenses/>. */
+
+#include "pluginterfaces/vst/ivstaudioprocessor.h"
+#include "pluginterfaces/vst/ivsteditcontroller.h"
+
+#include "../SupaPhaser/ASupaPhaserCommon.h"
+
+#include "public.sdk/source/main/pluginfactory_constexpr.h"
+
+using namespace Steinberg;
+using namespace Steinberg::Vst;
+
+BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 2)
+
+DEF_CLASS  (SmartElectronix::SupaPhaserProcessorUID,
+			PClassInfo::kManyInstances,
+			kVstAudioEffectClass,
+			"SupaPhaser",
+			Vst::kDistributable,
+			Vst::PlugType::kFxReverb,
+			"1.0.0",
+			kVstVersionString,
+			SmartElectronix::createSupaPhaserProcessor, nullptr)
+
+DEF_CLASS  (SmartElectronix::SupaPhaserControllerUID,
+			PClassInfo::kManyInstances,
+			kVstComponentControllerClass,
+			"SupaPhaser",
+			Vst::kDistributable,
+			"",
+			"1.0.0",
+			kVstVersionString,
+			SmartElectronix::createSupaPhaserController, nullptr)
+
+END_FACTORY
+
