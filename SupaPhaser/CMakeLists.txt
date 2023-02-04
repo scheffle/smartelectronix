@@ -7,6 +7,8 @@ set(${targetname}_sources
 	SupaPhaserController.cpp
 	SupaPhaserCommon.h
 	SupaPhaserProcessor.cpp
+	MultiStateButton.cpp
+	MultiStateButton.h
 )
 
 add_library(${targetname} STATIC ${${targetname}_sources})

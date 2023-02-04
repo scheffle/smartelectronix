@@ -180,8 +180,8 @@
 				"SplitViewSize_0_1": "0.1368159203980099380970614220132119953632",
 				"SplitViewSize_1_0": "0.4838308457711442689408443129650549963117",
 				"SplitViewSize_1_1": "0.5099502487562188601799562093219719827175",
-				"SplitViewSize_2_0": "0.6936301622418878931597419068566523492336",
-				"SplitViewSize_2_1": "0.3026825221238937935197554907063022255898",
+				"SplitViewSize_2_0": "0.6939528023598819927997283230070024728775",
+				"SplitViewSize_2_1": "0.3023598820058996938797690745559521019459",
 				"TabSwitchValue": "6",
 				"Version": "1"
 			},
@@ -958,20 +958,18 @@
 							"wheel-inc-value": "0.1"
 						}
 					},
-					"CMovieButton": {
+					"CMultiStateButton": {
 						"attributes": {
 							"bitmap": "heads",
-							"class": "CMovieButton",
+							"class": "CMultiStateButton",
 							"control-tag": "invert",
 							"default-value": "0",
-							"height-of-one-image": "45",
 							"max-value": "3",
 							"min-value": "0",
 							"mouse-enabled": "true",
 							"opacity": "1",
 							"origin": "320, 21",
 							"size": "46, 45",
-							"sub-pixmaps": "0",
 							"transparent": "false",
 							"wants-focus": "false",
 							"wheel-inc-value": "0.1"

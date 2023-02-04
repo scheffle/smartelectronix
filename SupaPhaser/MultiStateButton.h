@@ -4,20 +4,34 @@
 
 #pragma once
 
-#include "vstgui.h"
+#include "vstgui/lib/controls/ccontrol.h"
+#include "vstgui/uidescription/iviewcreator.h"
 
-class CMultiStateButton : public CControl
+namespace VSTGUI {
+
+//------------------------------------------------------------------------
+class MultiStateButton : public CControl
 {
 public:
-	CMultiStateButton (const CRect &size, IControlListener *listener, long tag,
-                  CBitmap *background, long nStates, long heightOfOneState);
-	virtual ~CMultiStateButton();
+	MultiStateButton (const CRect& size);
+	~MultiStateButton ();
 
-	virtual void draw(CDrawContext*) override;
-    virtual CMouseEventResult onMouseDown(CPoint& where, const CButtonState& buttons) override;
+	void draw (CDrawContext*) override;
+	void onMouseDownEvent (MouseDownEvent& event) override;
 
-    virtual CBaseObject* newCopy() const override { return 0; }
-
-private:
-	long nStates, state, heightOfOneState;
+	CLASS_METHODS_NOCOPY (CMultiStateButton, CControl)
 };
+
+//------------------------------------------------------------------------
+struct MultiStateButtonCreator : ViewCreatorAdapter
+{
+	MultiStateButtonCreator ();
+	IdStringPtr getViewName () const override;
+	IdStringPtr getBaseViewName () const override;
+	UTF8StringPtr getDisplayName () const override;
+	CView* create (const UIAttributes& attributes,
+	               const IUIDescription* description) const override;
+};
+
+//------------------------------------------------------------------------
+} // VSTGUI

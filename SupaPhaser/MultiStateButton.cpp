@@ -3,73 +3,95 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "MultiStateButton.h"
+#include "vstgui/lib/cbitmap.h"
+#include "vstgui/lib/events.h"
+#include "vstgui/uidescription/detail/uiviewcreatorattributes.h"
+#include "vstgui/uidescription/iviewcreator.h"
+#include "vstgui/uidescription/uiviewfactory.h"
 
-//////////////////////////////////////////////////////////////////////
-// Construction/Destruction
-//////////////////////////////////////////////////////////////////////
+//------------------------------------------------------------------------
+namespace VSTGUI {
 
-CMultiStateButton::CMultiStateButton (const CRect &size, IControlListener *listener, long tag,
-                            CBitmap *background, long nStates, long heightOfOneState)
-:	CControl (size, listener, tag, background), nStates(nStates), heightOfOneState(heightOfOneState)
+//------------------------------------------------------------------------
+MultiStateButton::MultiStateButton (const CRect& size) : CControl (size, nullptr, -1, nullptr)
 {
-	state = 0;
 }
 
 //------------------------------------------------------------------------
-CMultiStateButton::~CMultiStateButton ()
-{}
+MultiStateButton::~MultiStateButton ()
+{
+}
 
 //------------------------------------------------------------------------
-void CMultiStateButton::draw (CDrawContext *pContext)
+void MultiStateButton::draw (CDrawContext* pContext)
 {
-	long off;
-
-	if (getBackground())
-		off = (long)(nStates * heightOfOneState * value);
-	else
-		off = 0;
-
-	if (getBackground())
+	if (auto bitmap = getDrawBackground ())
 	{
-		if (getTransparency())
-			getBackground()->draw(pContext, getViewSize(), CPoint (0, off), 0.f);
-		else
-			getBackground()->draw(pContext, getViewSize(), CPoint (0, off));
-	}
-	else
-	{
-		if(value)
-			pContext->setFillColor(kRedCColor);
-		else
-			pContext->setFillColor(kGreenCColor);
-		
-		pContext->drawRect(getViewSize());
-
-		pContext->setFrameColor(kWhiteCColor);
-
-		if(value)
-			pContext->drawString("on",getViewSize());
-		else
-			pContext->drawString("off",getViewSize());
+		if (auto mfb = dynamic_cast<CMultiFrameBitmap*> (bitmap))
+		{
+			mfb->drawFrame (pContext, mfb->normalizedValueToFrameIndex (getValueNormalized ()),
+			                getViewSize ().getTopLeft ());
+		}
 	}
 	setDirty (false);
 }
 
 //------------------------------------------------------------------------
-CMouseEventResult CMultiStateButton::onMouseDown(CPoint& where, const CButtonState& buttons)
+void MultiStateButton::onMouseDownEvent (MouseDownEvent& event)
 {
-    if (!getMouseEnabled())
-        return CMouseEventResult::kMouseEventNotHandled;
-
-    if (!(buttons.isLeftButton()))
-        return CMouseEventResult::kMouseEventNotHandled;
-
-    value = (float)(value + 1.0 / (double)(nStates));
-    if (value >= 1.0)
-        value = 0.0;
-
-    if (listener)
-        listener->valueChanged(this);
-
-    return CMouseEventResult::kMouseEventHandled;
+	if (!getMouseEnabled ())
+		return;
+	if (event.buttonState.isLeft () == false)
+		return;
+	if (auto bitmap = getDrawBackground ())
+	{
+		if (auto mfb = dynamic_cast<CMultiFrameBitmap*> (bitmap))
+		{
+			beginEdit ();
+			auto frameIndex = mfb->normalizedValueToFrameIndex (getValueNormalized ());
+			++frameIndex;
+			if (frameIndex >= mfb->getNumFrames ())
+				frameIndex = 0;
+			auto newValue = mfb->frameIndexToNormalizedValue (frameIndex);
+			setValueNormalized (newValue);
+			valueChanged ();
+			endEdit ();
+			invalid ();
+		}
+	}
+	event.consumed = true;
 }
+
+//------------------------------------------------------------------------
+MultiStateButtonCreator::MultiStateButtonCreator ()
+{
+	UIViewFactory::registerViewCreator (*this);
+}
+
+//------------------------------------------------------------------------
+IdStringPtr MultiStateButtonCreator::getViewName () const
+{
+	return "CMultiStateButton";
+}
+
+//------------------------------------------------------------------------
+IdStringPtr MultiStateButtonCreator::getBaseViewName () const
+{
+	return UIViewCreator::kCControl;
+}
+
+//------------------------------------------------------------------------
+UTF8StringPtr MultiStateButtonCreator::getDisplayName () const
+{
+	return "Multi State Button";
+}
+
+//------------------------------------------------------------------------
+CView* MultiStateButtonCreator::create (const UIAttributes& attributes,
+                                        const IUIDescription* description) const
+{
+	return new MultiStateButton ({});
+}
+
+//------------------------------------------------------------------------
+} // VSTGUI

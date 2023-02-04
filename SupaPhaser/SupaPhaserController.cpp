@@ -10,6 +10,7 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "../vst3/parameter.h"
 
 #include "SupaPhaserCommon.h"
+#include "MultiStateButton.h"
 #include "vstgui/plugin-bindings/vst3editor.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "base/source/fstreamer.h"
@@ -78,6 +79,8 @@ struct SupaPhaserController final : public EditControllerEx1
 	}
 	IPlugView* createView (FIDString name) override
 	{
+		static VSTGUI::MultiStateButtonCreator gMultiStateButtonCreator;
+
 		return new VSTGUI::VST3Editor (this, "SupaPhaser", "SupaPhaser.uidesc");
 	}
 };
