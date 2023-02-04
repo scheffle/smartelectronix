@@ -27,6 +27,13 @@ smtg_target_add_plugin_resources(Bram-Smartelectronix
 		"SupaPhaser/SupaPhaser.uidesc"
 )
 
+smtg_target_add_plugin_resources(Bram-Smartelectronix
+	RESOURCES
+		"fonts/Warenhaus-Standard.otf"
+	OUTPUT_SUBDIRECTORY 
+		"Fonts"
+)
+
 
 target_compile_features(Bram-Smartelectronix
     PUBLIC

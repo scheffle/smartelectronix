@@ -135,6 +135,9 @@ struct SupaPhaserProcessor final : AudioEffect
 
 		if (parameter[SupaPhaserParam::Bypass] > 0.5)
 		{
+			for (auto& p : parameter)
+				p.process ();
+
 			auto& ins = data.inputs[0];
 			inputs[0] = getChannelBuffers<SampleSize> (ins)[0];
 			inputs[1] = getChannelBuffers<SampleSize> (ins)[1];
