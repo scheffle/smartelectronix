@@ -19,5 +19,6 @@ target_compile_features(${targetname}
 target_link_libraries(${targetname}
     PRIVATE
         sdk
+        vstgui_support
 )
 

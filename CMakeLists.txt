@@ -22,6 +22,12 @@ smtg_add_vst3plugin(Bram-Smartelectronix
 	vst3/parameter.h
 )
 
+smtg_target_add_plugin_resources(Bram-Smartelectronix
+	RESOURCES
+		"SupaPhaser/SupaPhaser.uidesc"
+)
+
+
 target_compile_features(Bram-Smartelectronix
     PUBLIC
         cxx_std_17

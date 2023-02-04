@@ -10,6 +10,7 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "../vst3/parameter.h"
 
 #include "SupaPhaserCommon.h"
+#include "vstgui/plugin-bindings/vst3editor.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "base/source/fstreamer.h"
 
@@ -71,8 +72,13 @@ struct SupaPhaserController final : public EditControllerEx1
 		    static_cast<Parameter*> (parameters.getParameter (asIndex (SupaPhaserParam::Extend)));
 		assert (param);
 		param->addListener ([&] (Parameter&, ParamValue) {
+			parameters.getParameter (asIndex (SupaPhaserParam::Freq))->changed ();
 			componentHandler->restartComponent (RestartFlags::kParamValuesChanged);
 		});
+	}
+	IPlugView* createView (FIDString name) override
+	{
+		return new VSTGUI::VST3Editor (this, "SupaPhaser", "SupaPhaser.uidesc");
 	}
 };
 
@@ -100,7 +106,7 @@ std::optional<ParameterArray> loadSupaPhaserState (Steinberg::IBStream* stream)
 	ParameterArray result;
 	for (auto& p : result)
 	{
-		if (!s.readDouble(p))
+		if (!s.readDouble (p))
 			return {};
 	}
 	return {result};
