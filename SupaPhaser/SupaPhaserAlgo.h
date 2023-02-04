@@ -9,7 +9,7 @@ not, see <https://www.gnu.org/licenses/>. */
 
 #pragma once
 
-#include "ASupaPhaserCommon.h"
+#include "SupaPhaserCommon.h"
 
 #include <array>
 #include <cmath>

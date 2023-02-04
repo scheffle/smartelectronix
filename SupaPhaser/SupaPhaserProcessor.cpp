@@ -7,7 +7,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public 
 details. You should have received a copy of the GNU General Public License along with Foobar. If
 not, see <https://www.gnu.org/licenses/>. */
 
-#include "ASupaPhaserAlgo.h"
+#include "SupaPhaserAlgo.h"
 
 #include "public.sdk/source/vst/utility/audiobuffers.h"
 #include "public.sdk/source/vst/vstaudioeffect.h"

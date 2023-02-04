@@ -9,7 +9,7 @@ not, see <https://www.gnu.org/licenses/>. */
 
 #include "../vst3/parameter.h"
 
-#include "ASupaPhaserCommon.h"
+#include "SupaPhaserCommon.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "base/source/fstreamer.h"
 

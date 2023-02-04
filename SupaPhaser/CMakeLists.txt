@@ -3,11 +3,10 @@ cmake_minimum_required(VERSION 3.5)
 set(targetname "SupaPhaser")
 
 set(${targetname}_sources
-	ASupaPhaserAlgo.h
-	ASupaPhaserAlgo.cpp
-	ASupaPhaserController.cpp
-	ASupaPhaserCommon.h
-	ASupaPhaserProcessor.cpp
+	SupaPhaserAlgo.h
+	SupaPhaserController.cpp
+	SupaPhaserCommon.h
+	SupaPhaserProcessor.cpp
 )
 
 add_library(${targetname} STATIC ${${targetname}_sources})

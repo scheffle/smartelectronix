@@ -10,7 +10,7 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 
-#include "../SupaPhaser/ASupaPhaserCommon.h"
+#include "../SupaPhaser/SupaPhaserCommon.h"
 
 #include "public.sdk/source/main/pluginfactory_constexpr.h"
 
