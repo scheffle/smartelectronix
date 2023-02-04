@@ -10,6 +10,8 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "SupaPhaserAlgo.h"
 
 #include "public.sdk/source/vst/utility/audiobuffers.h"
+#include "public.sdk/source/vst/utility/processdataslicer.h"
+#include "public.sdk/source/vst/utility/sampleaccurate.h"
 #include "public.sdk/source/vst/vstaudioeffect.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 
@@ -26,7 +28,7 @@ struct SupaPhaserProcessor final : AudioEffect
 	{
 		setControllerClass (SupaPhaserControllerUID);
 		for (auto index = 0u; index < parameter.size (); ++index)
-			parameter.set (index, parameterDescriptions[index].defaultNormalized);
+			parameter[index].setValue (parameterDescriptions[index].defaultNormalized);
 	}
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
@@ -87,23 +89,27 @@ struct SupaPhaserProcessor final : AudioEffect
 			return kResultTrue;
 		return kInternalError;
 	}
+
+	void handleParameterChanges (IParameterChanges* inputParameterChanges)
+	{
+		int32 numParamsChanged = inputParameterChanges->getParameterCount ();
+		for (int32 index = 0; index < numParamsChanged; index++)
+		{
+			if (auto* paramQueue = inputParameterChanges->getParameterData (index))
+			{
+				Vst::ParamValue value;
+				int32 sampleOffset;
+				int32 numPoints = paramQueue->getPointCount ();
+				if (paramQueue->getPoint (numPoints - 1, sampleOffset, value) == kResultTrue)
+					parameter[paramQueue->getParameterId ()].setValue (value);
+			}
+		}
+	}
+
 	tresult PLUGIN_API process (Steinberg::Vst::ProcessData& data) override
 	{
 		if (data.inputParameterChanges)
-		{
-			int32 numParamsChanged = data.inputParameterChanges->getParameterCount ();
-			for (int32 index = 0; index < numParamsChanged; index++)
-			{
-				if (auto* paramQueue = data.inputParameterChanges->getParameterData (index))
-				{
-					Vst::ParamValue value;
-					int32 sampleOffset;
-					int32 numPoints = paramQueue->getPointCount ();
-					if (paramQueue->getPoint (numPoints - 1, sampleOffset, value) == kResultTrue)
-						parameter.set (paramQueue->getParameterId (), value);
-				}
-			}
-		}
+			handleParameterChanges (data.inputParameterChanges);
 
 		if (data.numSamples <= 0)
 			return kResultTrue;
@@ -116,7 +122,6 @@ struct SupaPhaserProcessor final : AudioEffect
 		{
 			process<SymbolicSampleSizes::kSample64> (doubleAlgo.get (), data);
 		}
-
 		return kResultTrue;
 	}
 
@@ -128,15 +133,14 @@ struct SupaPhaserProcessor final : AudioEffect
 		typename Algo::StereoBuffer inputs;
 		typename Algo::StereoBuffer outputs;
 
-		auto& ins = data.inputs[0];
-		inputs[0] = getChannelBuffers<SampleSize> (ins)[0];
-		inputs[1] = getChannelBuffers<SampleSize> (ins)[1];
-		auto& outs = data.outputs[0];
-		outputs[0] = getChannelBuffers<SampleSize> (outs)[0];
-		outputs[1] = getChannelBuffers<SampleSize> (outs)[1];
-
 		if (parameter[SupaPhaserParam::Bypass] > 0.5)
 		{
+			auto& ins = data.inputs[0];
+			inputs[0] = getChannelBuffers<SampleSize> (ins)[0];
+			inputs[1] = getChannelBuffers<SampleSize> (ins)[1];
+			auto& outs = data.outputs[0];
+			outputs[0] = getChannelBuffers<SampleSize> (outs)[0];
+			outputs[1] = getChannelBuffers<SampleSize> (outs)[1];
 			for (auto index = 0; index < 2; ++index)
 			{
 				if (inputs[index] != outputs[index])
@@ -146,14 +150,25 @@ struct SupaPhaserProcessor final : AudioEffect
 		}
 		else
 		{
-			algo->process (inputs, outputs, data.numSamples);
+			ProcessDataSlicer slicer (8);
+			slicer.process<SampleSize> (data, [&] (ProcessData& data) {
+				for (auto& p : parameter)
+					p.process ();
+				auto& ins = data.inputs[0];
+				inputs[0] = getChannelBuffers<SampleSize> (ins)[0];
+				inputs[1] = getChannelBuffers<SampleSize> (ins)[1];
+				auto& outs = data.outputs[0];
+				outputs[0] = getChannelBuffers<SampleSize> (outs)[0];
+				outputs[1] = getChannelBuffers<SampleSize> (outs)[1];
+				algo->process (inputs, outputs, data.numSamples);
+			});
 		}
 	}
 
 	std::unique_ptr<SupaPhaserAlgoFloat> floatAlgo;
 	std::unique_ptr<SupaPhaserAlgoDouble> doubleAlgo;
 
-	ParameterArray parameter;
+	ParameterArray parameter {{}};
 };
 
 //------------------------------------------------------------------------

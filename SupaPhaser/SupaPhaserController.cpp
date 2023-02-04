@@ -45,7 +45,7 @@ struct SupaPhaserController final : public EditControllerEx1
 			for (auto i = 0; i < asIndex (SupaPhaserParam::Count); ++i)
 			{
 				if (auto param = parameters.getParameter (i))
-					param->setNormalized ((params->at (i)));
+					param->setNormalized (params->at (i).getValue ());
 			}
 			return kResultTrue;
 		}
@@ -106,8 +106,10 @@ std::optional<ParameterArray> loadSupaPhaserState (Steinberg::IBStream* stream)
 	ParameterArray result;
 	for (auto& p : result)
 	{
-		if (!s.readDouble (p))
+		double value;
+		if (!s.readDouble (value))
 			return {};
+		p.setValue (value);
 	}
 	return {result};
 }
@@ -120,7 +122,7 @@ bool saveSupaPhaserState (const ParameterArray& parameter, Steinberg::IBStream* 
 	s.writeInt32 (stateVersion);
 	for (const auto& p : parameter)
 	{
-		s.writeDouble (p);
+		s.writeDouble (p.getValue ());
 	}
 	return true;
 }
