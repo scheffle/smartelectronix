@@ -73,6 +73,10 @@ inline constexpr size_t asIndex (SupaPhaserParam param)
 }
 
 //------------------------------------------------------------------------
+static const constexpr std::array<const char16_t*, 4> InvertStrings = {
+    u"wet 0 / feed 0", u"wet 0 / feed 1", u"wet 1 / feed 0", u"wet 1 / feed 1"};
+
+//------------------------------------------------------------------------
 static constexpr std::array<VST3::ParamDesc, asIndex (SupaPhaserParam::Count)>
     parameterDescriptions = {{
         {u"attack", 0., nullptr, {VST3::Range {1., 400.}}},
@@ -90,8 +94,17 @@ static constexpr std::array<VST3::ParamDesc, asIndex (SupaPhaserParam::Count)>
         {u"feed", 0.4, nullptr, {VST3::Range {0., 100.}}},
         {u"drywet", 0.5, nullptr, {VST3::Range {-100., 100.}}},
         {u"gain", 0.76, nullptr, {VST3::Range {0., 100.}}},
-        {u"invert", 0., nullptr, {VST3::StepCount {3}}},
+        {u"invert", 0., nullptr, {VST3::StepCount {3}}, InvertStrings.data ()},
     }};
+
+//------------------------------------------------------------------------
+struct Invert
+{
+	bool feed {false};
+	bool wet {false};
+};
+static constexpr std::array<Invert, 4> InvertArray = {
+    {{false, false}, {true, false}, {false, true}, {true, true}}};
 
 //------------------------------------------------------------------------
 } // SmartElectronix

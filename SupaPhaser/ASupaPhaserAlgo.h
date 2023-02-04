@@ -170,9 +170,9 @@ public:
 		FloatT k = 2. * 0.99 * distMap / (1. - 0.99 * distMap);
 		FloatT k2 = (1. + k) * (1. - DIST_FIX * parameters[SupaPhaserParam::Distort]);
 
-		unsigned char x = (unsigned char)(parameters[SupaPhaserParam::Invert] * 3.0);
-		bool invertWet = (x & 0x2) == 2;
-		bool invertFeed = (x & 0x1) == 1;
+		auto invertIndex = VST3::normalizedToSteps (3, 0, parameters[SupaPhaserParam::Invert]);
+		bool invertWet = InvertArray[invertIndex].wet;
+		bool invertFeed = InvertArray[invertIndex].feed;
 
 		while (numSamples--)
 		{
