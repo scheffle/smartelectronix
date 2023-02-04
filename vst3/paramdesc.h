@@ -20,6 +20,7 @@ struct Range
 {
 	double min {0.};
 	double max {1.};
+	uint32_t precision {1};
 };
 
 //------------------------------------------------------------------------
@@ -36,9 +37,9 @@ struct ParamDesc
 
 	const char16_t* name {nullptr};
 	const double defaultNormalized {0.};
-	const Norm2ProcNativeFunc toNative = [] (double v) { return v; };
 	const std::variant<StepCount, Range> rangeOrStepCount {Range {}};
 	const char16_t* const* stringList {nullptr};
+	const Norm2ProcNativeFunc toNative = [] (double v) { return v; };
 };
 
 //------------------------------------------------------------------------

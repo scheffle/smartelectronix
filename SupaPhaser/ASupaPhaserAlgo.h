@@ -128,8 +128,8 @@ public:
 		FloatT freqtmp2 =
 		    (parameters[SupaPhaserParam::MaxFreq] - parameters[SupaPhaserParam::MinFreq]) * 0.5 *
 		    (1 - parameters[SupaPhaserParam::Mixture]);
-		FloatT freq = ScaleFreq (parameters[SupaPhaserParam::Freq], 4,
-		                         parameters[SupaPhaserParam::Extend] > 0.5 ? 10. : 2.);
+		FloatT freq = ScaleFreq<FloatT> (parameters[SupaPhaserParam::Freq], 4,
+		                                 parameters[SupaPhaserParam::Extend] > 0.5 ? 10. : 2.);
 
 		osc1.setFreq (freq);
 		osc2.setFreq (freq);
@@ -343,13 +343,6 @@ private:
 		FloatT retval = min + (max - min) * f;
 		return (int32_t)floor (retval + 0.5);
 	};
-
-	// nice scaling function. Maps [0..1] to [0..max] in a bad way.
-	// bad, like in good :) It's SLOW but great, use wisely.
-	inline FloatT ScaleFreq (FloatT in, FloatT param, FloatT max)
-	{
-		return (FloatT) ((std::exp (in * param) - 1.) / (std::exp (param) - 1.) * max);
-	}
 
 	std::array<FloatT, maxStages> y1;
 	std::array<FloatT, maxStages> in_11;

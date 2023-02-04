@@ -9,6 +9,7 @@ not, see <https://www.gnu.org/licenses/>. */
 
 #include "ASupaPhaserAlgo.h"
 
+#include "public.sdk/source/vst/utility/audiobuffers.h"
 #include "public.sdk/source/vst/vstaudioeffect.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 
@@ -24,7 +25,7 @@ struct SupaPhaserProcessor final : AudioEffect
 	SupaPhaserProcessor ()
 	{
 		setControllerClass (SupaPhaserControllerUID);
-		for (auto index = 0u; index < parameter.size(); ++index)
+		for (auto index = 0u; index < parameter.size (); ++index)
 			parameter.set (index, parameterDescriptions[index].defaultNormalized);
 	}
 
@@ -33,8 +34,8 @@ struct SupaPhaserProcessor final : AudioEffect
 		tresult result = AudioEffect::initialize (context);
 		if (result != kResultOk)
 			return result;
-		addAudioInput (STR16 ("Stereo In"), Vst::SpeakerArr::kStereo);
-		addAudioOutput (STR16 ("Stereo Out"), Vst::SpeakerArr::kStereo);
+		addAudioInput (u"Stereo In", Vst::SpeakerArr::kStereo);
+		addAudioOutput (u"Stereo Out", Vst::SpeakerArr::kStereo);
 		return kResultOk;
 	}
 	tresult PLUGIN_API terminate () override { return AudioEffect::terminate (); }
@@ -71,8 +72,21 @@ struct SupaPhaserProcessor final : AudioEffect
 	{
 		return kResultTrue;
 	}
-	tresult PLUGIN_API setState (Steinberg::IBStream* state) override { return kNotImplemented; }
-	tresult PLUGIN_API getState (Steinberg::IBStream* state) override { return kNotImplemented; }
+	tresult PLUGIN_API setState (Steinberg::IBStream* state) override
+	{
+		if (auto params = loadSupaPhaserState (state))
+		{
+			parameter = *params;
+			return kResultTrue;
+		}
+		return kInternalError;
+	}
+	tresult PLUGIN_API getState (Steinberg::IBStream* state) override
+	{
+		if (saveSupaPhaserState (parameter, state))
+			return kResultTrue;
+		return kInternalError;
+	}
 	tresult PLUGIN_API process (Steinberg::Vst::ProcessData& data) override
 	{
 		if (data.inputParameterChanges)
@@ -96,33 +110,44 @@ struct SupaPhaserProcessor final : AudioEffect
 
 		if (floatAlgo)
 		{
-			SupaPhaserAlgoFloat::StereoBuffer inputs;
-			SupaPhaserAlgoFloat::StereoBuffer outputs;
-
-			auto& ins = data.inputs[0];
-			inputs[0] = ins.channelBuffers32[0];
-			inputs[1] = ins.channelBuffers32[1];
-			auto& outs = data.outputs[0];
-			outputs[0] = outs.channelBuffers32[0];
-			outputs[1] = outs.channelBuffers32[1];
-
-			floatAlgo->process (inputs, outputs, data.numSamples);
+			process<SymbolicSampleSizes::kSample32> (floatAlgo.get (), data);
 		}
 		else if (doubleAlgo)
 		{
-			SupaPhaserAlgoDouble::StereoBuffer inputs;
-			SupaPhaserAlgoDouble::StereoBuffer outputs;
-
-			auto& ins = data.inputs[0];
-			inputs[0] = ins.channelBuffers64[0];
-			inputs[1] = ins.channelBuffers64[1];
-			auto& outs = data.outputs[0];
-			outputs[0] = outs.channelBuffers64[0];
-			outputs[1] = outs.channelBuffers64[1];
-			doubleAlgo->process (inputs, outputs, data.numSamples);
+			process<SymbolicSampleSizes::kSample64> (doubleAlgo.get (), data);
 		}
 
 		return kResultTrue;
+	}
+
+	template <SymbolicSampleSizes SampleSize, typename Algo>
+	void process (Algo* algo, Steinberg::Vst::ProcessData& data)
+	{
+		using SampleType =
+		    std::conditional_t<SampleSize == SymbolicSampleSizes::kSample32, float, double>;
+		typename Algo::StereoBuffer inputs;
+		typename Algo::StereoBuffer outputs;
+
+		auto& ins = data.inputs[0];
+		inputs[0] = getChannelBuffers<SampleSize> (ins)[0];
+		inputs[1] = getChannelBuffers<SampleSize> (ins)[1];
+		auto& outs = data.outputs[0];
+		outputs[0] = getChannelBuffers<SampleSize> (outs)[0];
+		outputs[1] = getChannelBuffers<SampleSize> (outs)[1];
+
+		if (parameter[SupaPhaserParam::Bypass] > 0.5)
+		{
+			for (auto index = 0; index < 2; ++index)
+			{
+				if (inputs[index] != outputs[index])
+					memcpy (outputs[index], inputs[index], data.numSamples * sizeof (SampleType));
+			}
+			outs.silenceFlags = ins.silenceFlags;
+		}
+		else
+		{
+			algo->process (inputs, outputs, data.numSamples);
+		}
 	}
 
 	std::unique_ptr<SupaPhaserAlgoFloat> floatAlgo;

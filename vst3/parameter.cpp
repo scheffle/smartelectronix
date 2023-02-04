@@ -25,6 +25,11 @@ Parameter::Parameter (ParamID pid, const ParamDesc& desc, int32_t flags) : desc 
 	if (auto stepCount = std::get_if<StepCount> (&desc.rangeOrStepCount))
 	{
 		info.stepCount = stepCount->value;
+		setPrecision (0);
+	}
+	else if (auto range = std::get_if<Range> (&desc.rangeOrStepCount))
+	{
+		setPrecision (range->precision);
 	}
 	if (desc.stringList)
 		info.flags |= Flags::kIsList;

@@ -12,7 +12,10 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "../vst3/paramdesc.h"
 
 #include "pluginterfaces/base/funknown.h"
+#include "pluginterfaces/base/ibstream.h"
 #include <array>
+#include <cmath>
+#include <optional>
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {
@@ -61,6 +64,8 @@ enum class SupaPhaserParam
 	Gain,
 	Invert,
 
+	Bypass,
+	
 	Count,
 };
 using ParameterArray =
@@ -73,28 +78,34 @@ inline constexpr size_t asIndex (SupaPhaserParam param)
 }
 
 //------------------------------------------------------------------------
+static const constexpr std::array<const char16_t*, 2> ExtendStrings = {u"small", u"large"};
+//------------------------------------------------------------------------
+static const constexpr std::array<const char16_t*, 2> OnOffStrings = {u"off", u"on"};
+
+//------------------------------------------------------------------------
 static const constexpr std::array<const char16_t*, 4> InvertStrings = {
     u"wet 0 / feed 0", u"wet 0 / feed 1", u"wet 1 / feed 0", u"wet 1 / feed 1"};
 
 //------------------------------------------------------------------------
 static constexpr std::array<VST3::ParamDesc, asIndex (SupaPhaserParam::Count)>
     parameterDescriptions = {{
-        {u"attack", 0., nullptr, {VST3::Range {1., 400.}}},
-        {u"release", 0.2, nullptr, {VST3::Range {1., 1000.}}},
-        {u"minEnv", 0., nullptr, {VST3::Range {0., 100.}}},
-        {u"maxEnv", 1., nullptr, {VST3::Range {0., 100.}}},
-        {u"mixture", 0., nullptr, {VST3::Range {0., 100.}}},
-        {u"freq", 0.5, nullptr, {VST3::Range {0., 100.}}},
-        {u"minfreq", 0.1, nullptr, {VST3::Range {0., 100.}}},
-        {u"maxfreq", 0.8, nullptr, {VST3::Range {0., 100.}}},
-        {u"extend", 0., nullptr, {VST3::StepCount {1}}},
-        {u"stereo", 0.5, nullptr, {VST3::Range {0., 360.}}},
-        {u"nStages", 0.347826, nullptr, {VST3::StepCount {20, 3}}},
-        {u"distort", 0., nullptr, {VST3::Range {0., 100.}}},
-        {u"feed", 0.4, nullptr, {VST3::Range {0., 100.}}},
-        {u"drywet", 0.5, nullptr, {VST3::Range {-100., 100.}}},
-        {u"gain", 0.76, nullptr, {VST3::Range {0., 100.}}},
-        {u"invert", 0., nullptr, {VST3::StepCount {3}}, InvertStrings.data ()},
+        {u"attack", 0., {VST3::Range {1., 400., 0}}},
+        {u"release", 0.2, {VST3::Range {1., 1000., 0}}},
+        {u"minEnv", 0., {VST3::Range {0., 100., 0}}},
+        {u"maxEnv", 1., {VST3::Range {0., 100., 0}}},
+        {u"mixture", 0., {VST3::Range {0., 100., 0}}},
+        {u"freq", 0.5, {VST3::Range {0., 100., 3}}},
+        {u"minfreq", 0.1, {VST3::Range {0., 100., 0}}},
+        {u"maxfreq", 0.8, {VST3::Range {0., 100., 0}}},
+        {u"extend", 0., {VST3::StepCount {1}}, ExtendStrings.data ()},
+        {u"stereo", 0.5, {VST3::Range {0., 360., 0}}},
+        {u"nStages", 0.347826, {VST3::StepCount {20, 3}}},
+        {u"distort", 0., {VST3::Range {0., 100., 0}}},
+        {u"feed", 0.4, {VST3::Range {0., 100., 0}}},
+        {u"drywet", 0.5, {VST3::Range {-100., 100., 0}}},
+        {u"gain", 0.76, {VST3::Range {0., 100., 0}}},
+        {u"invert", 0., {VST3::StepCount {3}}, InvertStrings.data ()},
+        {u"bypass", 0., {VST3::StepCount {1}}, OnOffStrings.data ()},
     }};
 
 //------------------------------------------------------------------------
@@ -105,6 +116,17 @@ struct Invert
 };
 static constexpr std::array<Invert, 4> InvertArray = {
     {{false, false}, {true, false}, {false, true}, {true, true}}};
+
+// nice scaling function. Maps [0..1] to [0..max] in a bad way.
+// bad, like in good :) It's SLOW but great, use wisely.
+template <typename FloatT>
+inline FloatT ScaleFreq (FloatT in, FloatT param, FloatT max)
+{
+	return (FloatT) ((std::exp (in * param) - 1.) / (std::exp (param) - 1.) * max);
+}
+
+std::optional<ParameterArray> loadSupaPhaserState (Steinberg::IBStream* stream);
+bool saveSupaPhaserState (const ParameterArray& parameter, Steinberg::IBStream* stream);
 
 //------------------------------------------------------------------------
 } // SmartElectronix

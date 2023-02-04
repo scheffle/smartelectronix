@@ -11,6 +11,7 @@ not, see <https://www.gnu.org/licenses/>. */
 
 #include "ASupaPhaserCommon.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
+#include "base/source/fstreamer.h"
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {
@@ -22,6 +23,8 @@ using namespace VST3;
 //------------------------------------------------------------------------
 struct SupaPhaserController final : public EditControllerEx1
 {
+	using Parameter = VST3::Parameter;
+
 	tresult PLUGIN_API initialize (FUnknown* context) override
 	{
 		auto result = EditControllerEx1::initialize (context);
@@ -34,13 +37,42 @@ struct SupaPhaserController final : public EditControllerEx1
 	}
 	tresult PLUGIN_API terminate () override { return EditControllerEx1::terminate (); }
 
+	tresult PLUGIN_API setComponentState (IBStream* state) override
+	{
+		if (auto params = loadSupaPhaserState (state))
+		{
+			for (auto i = 0; i < asIndex (SupaPhaserParam::Count); ++i)
+			{
+				if (auto param = parameters.getParameter (i))
+					param->setNormalized ((params->at (i)));
+			}
+			return kResultTrue;
+		}
+		return kInternalError;
+	}
 	void createParameters ()
 	{
 		for (auto pid = 0; pid < asIndex (SupaPhaserParam::Count); ++pid)
 		{
-			auto param = new VST3::Parameter (pid, parameterDescriptions[pid]);
+			auto param = new Parameter (pid, parameterDescriptions[pid]);
 			parameters.addParameter (param);
 		}
+		parameters.getParameter (asIndex (SupaPhaserParam::Bypass))->getInfo ().flags |=
+		    Vst::ParameterInfo::kIsBypass;
+		auto param =
+		    static_cast<Parameter*> (parameters.getParameter (asIndex (SupaPhaserParam::Freq)));
+		assert (param);
+		param->setCustomToPlainFunc ([&] (const Parameter& param, Vst::ParamValue norm) {
+			auto extendParam = parameters.getParameter (asIndex (SupaPhaserParam::Extend));
+			auto extend = extendParam->toPlain (extendParam->getNormalized ());
+			return ScaleFreq (norm, 4., extend ? 10. : 2.);
+		});
+		param =
+		    static_cast<Parameter*> (parameters.getParameter (asIndex (SupaPhaserParam::Extend)));
+		assert (param);
+		param->addListener ([&] (Parameter&, ParamValue) {
+			componentHandler->restartComponent (RestartFlags::kParamValuesChanged);
+		});
 	}
 };
 
@@ -51,4 +83,41 @@ FUnknown* createSupaPhaserController (void*)
 	return instance->unknownCast ();
 }
 
+//------------------------------------------------------------------------
+static constexpr int32 stateID = 'spsi';
+static constexpr int32 stateVersion = 1;
+
+//------------------------------------------------------------------------
+std::optional<ParameterArray> loadSupaPhaserState (Steinberg::IBStream* stream)
+{
+	IBStreamer s (stream, kLittleEndian);
+	int32 id;
+	if (!s.readInt32 (id) || id != stateID)
+		return {};
+	int32 version;
+	if (!s.readInt32 (version) || version > stateVersion) // future build?
+		return {};
+	ParameterArray result;
+	for (auto& p : result)
+	{
+		if (!s.readDouble(p))
+			return {};
+	}
+	return {result};
+}
+
+//------------------------------------------------------------------------
+bool saveSupaPhaserState (const ParameterArray& parameter, Steinberg::IBStream* stream)
+{
+	IBStreamer s (stream, kLittleEndian);
+	s.writeInt32 (stateID);
+	s.writeInt32 (stateVersion);
+	for (const auto& p : parameter)
+	{
+		s.writeDouble (p);
+	}
+	return true;
+}
+
+//------------------------------------------------------------------------
 } // SmartElectronix
