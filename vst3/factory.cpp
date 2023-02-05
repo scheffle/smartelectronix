@@ -11,13 +11,14 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 
 #include "../SupaPhaser/SupaPhaserCommon.h"
+#include "../SupaTrigga/SupaTriggerCommon.h"
 
 #include "public.sdk/source/main/pluginfactory_constexpr.h"
 
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 2)
+BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 4)
 
 DEF_CLASS  (SmartElectronix::SupaPhaserProcessorUID,
 			PClassInfo::kManyInstances,
@@ -38,6 +39,26 @@ DEF_CLASS  (SmartElectronix::SupaPhaserControllerUID,
 			"1.0.0",
 			kVstVersionString,
 			SmartElectronix::createSupaPhaserController, nullptr)
+
+DEF_CLASS  (SmartElectronix::SupaTriggerProcessorUID,
+			PClassInfo::kManyInstances,
+			kVstAudioEffectClass,
+			"SupaTrigga",
+			Vst::kDistributable,
+			Vst::PlugType::kFxReverb,
+			"1.0.0",
+			kVstVersionString,
+			SmartElectronix::createSupaTriggerProcessor, nullptr)
+
+DEF_CLASS  (SmartElectronix::SupaTriggerControllerUID,
+			PClassInfo::kManyInstances,
+			kVstComponentControllerClass,
+			"SupaTrigga",
+			Vst::kDistributable,
+			"",
+			"1.0.0",
+			kVstVersionString,
+			SmartElectronix::createSupaTriggerController, nullptr)
 
 END_FACTORY
 

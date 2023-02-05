@@ -63,8 +63,6 @@ inline constexpr size_t asIndex (SupaPhaserParam param)
 
 //------------------------------------------------------------------------
 static const constexpr std::array<const char16_t*, 2> ExtendStrings = {u"small", u"large"};
-//------------------------------------------------------------------------
-static const constexpr std::array<const char16_t*, 2> OnOffStrings = {u"off", u"on"};
 
 //------------------------------------------------------------------------
 static const constexpr std::array<const char16_t*, 4> InvertStrings = {
@@ -72,7 +70,7 @@ static const constexpr std::array<const char16_t*, 4> InvertStrings = {
 
 //------------------------------------------------------------------------
 static constexpr std::array<VST3::ParamDesc, asIndex (SupaPhaserParam::Count)>
-    parameterDescriptions = {{
+    supaPhaserParameterDescriptions = {{
         {u"attack", 0., {VST3::Range {1., 400., 0}}},
         {u"release", 0.2, {VST3::Range {1., 1000., 0}}},
         {u"minEnv", 0., {VST3::Range {0., 100., 0}}},
@@ -89,7 +87,7 @@ static constexpr std::array<VST3::ParamDesc, asIndex (SupaPhaserParam::Count)>
         {u"drywet", 0.5, {VST3::Range {-100., 100., 0}}},
         {u"gain", 0.76, {VST3::Range {0., 100., 0}}},
         {u"invert", 0., {VST3::StepCount {3}}, InvertStrings.data ()},
-        {u"bypass", 0., {VST3::StepCount {1}}, OnOffStrings.data ()},
+        {u"bypass", 0., {VST3::StepCount {1}}, VST3::OnOffStrings.data ()},
     }};
 
 //------------------------------------------------------------------------

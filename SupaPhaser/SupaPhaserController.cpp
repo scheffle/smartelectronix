@@ -56,7 +56,7 @@ struct SupaPhaserController final : public EditControllerEx1
 	{
 		for (auto pid = 0; pid < asIndex (SupaPhaserParam::Count); ++pid)
 		{
-			auto param = new Parameter (pid, parameterDescriptions[pid]);
+			auto param = new Parameter (pid, supaPhaserParameterDescriptions[pid]);
 			parameters.addParameter (param);
 		}
 		parameters.getParameter (asIndex (SupaPhaserParam::Bypass))->getInfo ().flags |=

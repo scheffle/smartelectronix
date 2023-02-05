@@ -13,6 +13,7 @@ add_subdirectory(${vst3sdk_SOURCE_DIR} ${PROJECT_BINARY_DIR}/vst3sdk)
 smtg_enable_vst3_sdk()
 
 add_subdirectory(SupaPhaser)
+add_subdirectory(SupaTrigga)
 
 smtg_add_vst3plugin(Bram-Smartelectronix
 	vst3/factory.cpp
@@ -43,4 +44,5 @@ target_compile_features(Bram-Smartelectronix
 target_link_libraries(Bram-Smartelectronix PRIVATE 
 	sdk 
 	SupaPhaser
+	SupaTrigga
 )

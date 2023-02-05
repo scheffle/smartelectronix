@@ -1,15 +1,23 @@
 cmake_minimum_required(VERSION 3.5)
 
-include(${CMAKE_CURRENT_SOURCE_DIR}/../common/common.cmake)
+set(targetname "SupaTrigga")
 
-pre_build()
-
-project(SupaTrigga)
-
-set(PROJECT_SOURCE
-  SupaTriggerMain.cpp
-  SupaTrigger.cpp
-  SupaTrigger.hpp
+set(${targetname}_sources
+	SupaTriggerAlgo.h
+	SupaTriggerCommon.h
+	SupaTriggerController.cpp
+	SupaTriggerProcessor.cpp
 )
 
-build_vst_nogui(SupaTrigga "${PROJECT_SOURCE}")
+add_library(${targetname} STATIC ${${targetname}_sources})
+
+target_compile_features(${targetname}
+    PUBLIC
+        cxx_std_17
+)
+
+target_link_libraries(${targetname}
+    PRIVATE
+        sdk
+)
+

@@ -44,6 +44,9 @@ struct ParamDesc
 };
 
 //------------------------------------------------------------------------
+static const constexpr std::array<const char16_t*, 2> OnOffStrings = {u"off", u"on"};
+
+//------------------------------------------------------------------------
 struct SmoothParameter
 {
 	double process ()
