@@ -171,7 +171,7 @@ struct SupaPhaserProcessor final : AudioEffect
 	std::unique_ptr<SupaPhaserAlgoFloat> floatAlgo;
 	std::unique_ptr<SupaPhaserAlgoDouble> doubleAlgo;
 
-	ParameterArray parameter {{}};
+	SupaPhaserParameters parameter {{}};
 };
 
 //------------------------------------------------------------------------

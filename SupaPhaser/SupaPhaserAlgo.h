@@ -76,7 +76,7 @@ class SupaPhaserAlgo
 	static constexpr FloatT DIST_FIX {0.8};
 
 public:
-	SupaPhaserAlgo (ParameterArray& parameters) : parameters (parameters) {}
+	SupaPhaserAlgo (SupaPhaserParameters& parameters) : parameters (parameters) {}
 
 	void setupProcess (FloatT sampleRate, uint32_t maxBlockSize)
 	{
@@ -357,7 +357,7 @@ private:
 
 	WavetableFPOsc<FloatT> osc1, osc2;
 
-	ParameterArray& parameters;
+	SupaPhaserParameters& parameters;
 };
 
 using SupaPhaserAlgoFloat = SupaPhaserAlgo<float>;

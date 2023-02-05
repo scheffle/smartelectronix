@@ -9,8 +9,8 @@ not, see <https://www.gnu.org/licenses/>. */
 
 #include "../vst3/parameter.h"
 
-#include "SupaPhaserCommon.h"
 #include "MultiStateButton.h"
+#include "SupaPhaserCommon.h"
 #include "vstgui/plugin-bindings/vst3editor.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "base/source/fstreamer.h"
@@ -97,7 +97,7 @@ static constexpr int32 stateID = 'spsi';
 static constexpr int32 stateVersion = 1;
 
 //------------------------------------------------------------------------
-std::optional<ParameterArray> loadSupaPhaserState (Steinberg::IBStream* stream)
+std::optional<SupaPhaserParameters> loadSupaPhaserState (Steinberg::IBStream* stream)
 {
 	IBStreamer s (stream, kLittleEndian);
 	int32 id;
@@ -106,7 +106,7 @@ std::optional<ParameterArray> loadSupaPhaserState (Steinberg::IBStream* stream)
 	int32 version;
 	if (!s.readInt32 (version) || version > stateVersion) // future build?
 		return {};
-	ParameterArray result;
+	SupaPhaserParameters result;
 	for (auto& p : result)
 	{
 		double value;
@@ -118,7 +118,7 @@ std::optional<ParameterArray> loadSupaPhaserState (Steinberg::IBStream* stream)
 }
 
 //------------------------------------------------------------------------
-bool saveSupaPhaserState (const ParameterArray& parameter, Steinberg::IBStream* stream)
+bool saveSupaPhaserState (const SupaPhaserParameters& parameter, Steinberg::IBStream* stream)
 {
 	IBStreamer s (stream, kLittleEndian);
 	s.writeInt32 (stateID);

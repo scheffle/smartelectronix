@@ -27,51 +27,6 @@ static DECLARE_UID (SupaPhaserProcessorUID, 0x9584D4AD, 0x5E0F427E, 0x85269845, 
 static DECLARE_UID (SupaPhaserControllerUID, 0x8FEAE068, 0xC124452C, 0xBE86A565, 0x24DD74D0);
 
 //------------------------------------------------------------------------
-struct SmoothParameter
-{
-	double process ()
-	{
-		smoothed_value = alpha * value + (1. - alpha) * smoothed_value;
-		return smoothed_value;
-	}
-	void setValue (double v) { value = v; }
-	double getValue () const { return value; }
-
-	double operator* () { return smoothed_value; }
-	operator double () { return smoothed_value; }
-
-	SmoothParameter& operator= (double v)
-	{
-		setValue (v);
-		return *this;
-	}
-
-	void setAlpha (double v) { alpha = v; }
-
-private:
-	double alpha {0.1};
-	double value {0.};
-	double smoothed_value {0.};
-};
-
-//------------------------------------------------------------------------
-template <typename T, size_t size, typename EnumT>
-struct EnumArray : std::array<T, size>
-{
-	using Base = std::array<T, size>;
-
-	T& operator[] (EnumT index) { return Base::operator[] (static_cast<size_t> (index)); }
-	const T& operator[] (EnumT index) const
-	{
-		return Base::operator[] (static_cast<size_t> (index));
-	}
-	const T& operator[] (size_t index) const { return Base::operator[] (index); }
-	T& operator[] (size_t index) { return Base::operator[] (index); }
-
-	void set (size_t index, const T& value) { Base::operator[] (index) = value; }
-};
-
-//------------------------------------------------------------------------
 enum class SupaPhaserParam
 {
 	Attack,
@@ -98,8 +53,7 @@ enum class SupaPhaserParam
 
 	Count,
 };
-using ParameterArray =
-    EnumArray<SmoothParameter, static_cast<size_t> (SupaPhaserParam::Count), SupaPhaserParam>;
+using SupaPhaserParameters = VST3::EnumArray<VST3::SmoothParameter, SupaPhaserParam>;
 
 //------------------------------------------------------------------------
 inline constexpr size_t asIndex (SupaPhaserParam param)
@@ -155,8 +109,8 @@ inline FloatT ScaleFreq (FloatT in, FloatT param, FloatT max)
 	return (FloatT) ((std::exp (in * param) - 1.) / (std::exp (param) - 1.) * max);
 }
 
-std::optional<ParameterArray> loadSupaPhaserState (Steinberg::IBStream* stream);
-bool saveSupaPhaserState (const ParameterArray& parameter, Steinberg::IBStream* stream);
+std::optional<SupaPhaserParameters> loadSupaPhaserState (Steinberg::IBStream* stream);
+bool saveSupaPhaserState (const SupaPhaserParameters& parameter, Steinberg::IBStream* stream);
 
 //------------------------------------------------------------------------
 } // SmartElectronix
