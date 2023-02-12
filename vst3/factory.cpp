@@ -13,14 +13,17 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "../SupaPhaser/SupaPhaserCommon.h"
 #include "../SupaTrigga/SupaTriggerCommon.h"
 #include "../Madshifta/MadshiftaCommon.h"
+#include "../H2O/H2OCommon.h"
 
 #include "public.sdk/source/main/pluginfactory_constexpr.h"
 
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 6)
+//------------------------------------------------------------------------
+BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 8)
 
+//------------------------------------------------------------------------
 DEF_CLASS  (SmartElectronix::SupaPhaserProcessorUID,
 			PClassInfo::kManyInstances,
 			kVstAudioEffectClass,
@@ -41,6 +44,7 @@ DEF_CLASS  (SmartElectronix::SupaPhaserControllerUID,
 			kVstVersionString,
 			SmartElectronix::createSupaPhaserController, nullptr)
 
+//------------------------------------------------------------------------
 DEF_CLASS  (SmartElectronix::SupaTriggerProcessorUID,
 			PClassInfo::kManyInstances,
 			kVstAudioEffectClass,
@@ -61,6 +65,7 @@ DEF_CLASS  (SmartElectronix::SupaTriggerControllerUID,
 			kVstVersionString,
 			SmartElectronix::createSupaTriggerController, nullptr)
 
+//------------------------------------------------------------------------
 DEF_CLASS  (SmartElectronix::MadshiftaProcessorUID,
 			PClassInfo::kManyInstances,
 			kVstAudioEffectClass,
@@ -81,5 +86,27 @@ DEF_CLASS  (SmartElectronix::MadshiftaControllerUID,
 			kVstVersionString,
 			SmartElectronix::createMadshiftaController, nullptr)
 
+//------------------------------------------------------------------------
+DEF_CLASS  (SmartElectronix::H2OProcessorUID,
+			PClassInfo::kManyInstances,
+			kVstAudioEffectClass,
+			"H2O",
+			Vst::kDistributable,
+			Vst::PlugType::kFxReverb,
+			"1.0.0",
+			kVstVersionString,
+			SmartElectronix::createH2OProcessor, nullptr)
+
+DEF_CLASS  (SmartElectronix::H2OControllerUID,
+			PClassInfo::kManyInstances,
+			kVstComponentControllerClass,
+			"H2O",
+			Vst::kDistributable,
+			"",
+			"1.0.0",
+			kVstVersionString,
+			SmartElectronix::createH2OController, nullptr)
+
+//------------------------------------------------------------------------
 END_FACTORY
 
