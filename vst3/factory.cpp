@@ -12,13 +12,14 @@ not, see <https://www.gnu.org/licenses/>. */
 
 #include "../SupaPhaser/SupaPhaserCommon.h"
 #include "../SupaTrigga/SupaTriggerCommon.h"
+#include "../Madshifta/MadshiftaCommon.h"
 
 #include "public.sdk/source/main/pluginfactory_constexpr.h"
 
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 4)
+BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 6)
 
 DEF_CLASS  (SmartElectronix::SupaPhaserProcessorUID,
 			PClassInfo::kManyInstances,
@@ -59,6 +60,26 @@ DEF_CLASS  (SmartElectronix::SupaTriggerControllerUID,
 			"1.0.0",
 			kVstVersionString,
 			SmartElectronix::createSupaTriggerController, nullptr)
+
+DEF_CLASS  (SmartElectronix::MadshiftaProcessorUID,
+			PClassInfo::kManyInstances,
+			kVstAudioEffectClass,
+			"Madshifta",
+			Vst::kDistributable,
+			Vst::PlugType::kFxReverb,
+			"1.0.0",
+			kVstVersionString,
+			SmartElectronix::createMadshiftaProcessor, nullptr)
+
+DEF_CLASS  (SmartElectronix::MadshiftaControllerUID,
+			PClassInfo::kManyInstances,
+			kVstComponentControllerClass,
+			"Madshifta",
+			Vst::kDistributable,
+			"",
+			"1.0.0",
+			kVstVersionString,
+			SmartElectronix::createMadshiftaController, nullptr)
 
 END_FACTORY
 
