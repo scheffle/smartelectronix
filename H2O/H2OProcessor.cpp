@@ -162,7 +162,6 @@ struct H2OProcessor final : AudioEffect
 
 		std::visit (
 		    overloaded {
-		        [&] (auto&& a) {},
 		        [&] (H2OAlgoFloat& a) { process<SymbolicSampleSizes::kSample32> (&a, data); },
 		        [&] (H2OAlgoDouble& a) { process<SymbolicSampleSizes::kSample64> (&a, data); },
 		    },
