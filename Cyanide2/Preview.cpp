@@ -1,111 +1,99 @@
 #include "Preview.h"
-#include "CyanideEffect.h"
-#include "Defines.h"
 
-#define X_PAD 8
-#define Y_PAD 8
+#include "vstgui/lib/cdrawcontext.h"
 
-CPreview::CPreview(CRect& size, CControlListener *listener, long tag, CBitmap *background, CShaper *pShaper) : CControl (size,listener,tag)
+//------------------------------------------------------------------------
+namespace SmartElectronix {
+using namespace VSTGUI;
+
+//------------------------------------------------------------------------
+CPreview::CPreview () : CView ({0, 0, 0, 0})
 {
-	hBackground = background;
-	hBackground->remember();
-	
-	OSDC = 0;
-	
-	this->pShaper = pShaper;
-	
-	sinarray = new float[size.width()-X_PAD];
-	tmparray = new float[size.width()-X_PAD];
-	
-	fillsine();
 }
 
-CPreview::~CPreview()
+//------------------------------------------------------------------------
+void CPreview::setViewSize (const CRect& rect, bool invalid)
 {
-	if(OSDC != 0)
-		delete OSDC;
-
-	delete sinarray;
-	delete tmparray;
-
-	hBackground->forget();
-}
-
-void CPreview::internredraw()
-{
-	if(OSDC == 0)
-		return;
-
-	long x = 0;
-	float y = 0.f;
-
-	//draw background
-	CRect R(0,0,size.width(),size.width());
-	CPoint offset(size.left,size.top);
-	hBackground->draw(OSDC,R,offset);
-
-	OSDC->setFrameColor(kBlackCColor);
-	
-	//line in the middle
-	CPoint P(X_PAD/2,size.height()/2);
-	OSDC->moveTo(P);
-	P(size.width() - (X_PAD/2),size.height()/2);
-	OSDC->lineTo(P);
-		
-	//sinus wave
-	P(X_PAD/2,size.height()/2);
-	OSDC->moveTo(P);
-	long i;
-	for(i=0;i<size.width()-X_PAD;i++)
+	CView::setViewSize (rect, invalid);
+	if (sinarray.size () != getViewSize ().getWidth () - X_PAD)
 	{
-		P(X_PAD/2 + i,(long)((size.height()/2) - (float)(size.height()-Y_PAD)*sinarray[i]*0.5f));
-		OSDC->lineTo(P);
+		sinarray.resize (getViewSize ().getWidth () - X_PAD);
+		tmparray.resize (getViewSize ().getWidth () - X_PAD);
+		fillsine ();
 	}
-	P(size.width() - (X_PAD/2),size.height()/2);
-	OSDC->lineTo(P);
-	
-	//shaped wave
-	OSDC->setFrameColor(kWhiteCColor);
+}
 
-	P(X_PAD/2,size.height()/2);
-	OSDC->moveTo(P);
-	
-	//shape it, baby
-	pShaper->process(sinarray,tmparray,size.width()-X_PAD);
-		
-	for(i=0;i<size.width()-X_PAD;i++)
+//------------------------------------------------------------------------
+void CPreview::dataSetChanged (const SplinePointDataSet& dataSet)
+{
+	shaper.updatedata (dataSet, shaper.getData ());
+	invalid ();
+}
+
+//------------------------------------------------------------------------
+void CPreview::draw (CDrawContext* OSDC)
+{
+	auto size = getViewSize ();
+	CGraphicsTransform tm;
+	tm.translate (size.getTopLeft ());
+	CDrawContext::Transform ctm (*OSDC, tm);
+
+	auto width = size.getWidth ();
+	auto height = size.getHeight ();
+	CCoord x = 0.;
+	CCoord y = 0.;
+
+	// draw background
+	CRect R (0, 0, width, width);
+
+	OSDC->setFrameColor (kBlackCColor);
+
+	// line in the middle
+	CPoint P1 (X_PAD / 2, height / 2);
+	CPoint P2 (width - (X_PAD / 2), height / 2);
+	OSDC->drawLine (P1, P2);
+
+	// sinus wave
+	P1 (X_PAD / 2, height / 2);
+	CCoord i;
+	for (i = 0; i < width - X_PAD; i++)
 	{
-		P(X_PAD/2 + i,(long)((size.height()>>1) - (float)(size.height()-Y_PAD)*tmparray[i]*0.5f));
-		OSDC->lineTo(P);
+		P2 (X_PAD / 2 + i, (long)((height / 2) - (float)(height - Y_PAD) * sinarray[i] * 0.5f));
+		OSDC->drawLine (P1, P2);
+		P1 = P2;
+	}
+	P2 (width - (X_PAD / 2), height / 2);
+	OSDC->drawLine (P1, P2);
+
+	// shaped wave
+	OSDC->setFrameColor (kWhiteCColor);
+
+	// shape it, baby
+	shaper.process (sinarray.data (), tmparray.data (), width - X_PAD);
+
+	P1 (X_PAD / 2, height / 2);
+
+	auto intHeight = static_cast<int32_t> (height);
+	for (i = 0; i < width - X_PAD; i++)
+	{
+		P2 (X_PAD / 2 + i, (long)((intHeight >> 1) - (float)(height - Y_PAD) * tmparray[i] * 0.5f));
+		OSDC->drawLine (P1, P2);
+		P1 = P2;
 	}
 
-	P(size.width() - (X_PAD>>1),size.height()>>1);
-	OSDC->lineTo(P);
+	P2 (width - (X_PAD >> 1), intHeight >> 1);
+	OSDC->drawLine (P1, P2);
 
-	setDirty(true);
+	setDirty (false);
 }
 
-void CPreview::draw(CDrawContext *pDC)
+//------------------------------------------------------------------------
+void CPreview::fillsine ()
 {
-	if(OSDC == 0)
-		OSDC = new COffscreenContext(pParent,size.width(),size.height(),kBlackCColor);
-
-	if(isDirty())
-		internredraw();
-
-	OSDC->transfert(pDC,size);
-
-	setDirty(false);
+	auto width = getWidth();
+	for (long i = 0; i < width - X_PAD; i++)
+		sinarray[i] = (float)std::sin ((float)i * 2.0 * 3.1415 / (float)(width - X_PAD));
 }
 
-void CPreview::mouse(CDrawContext *pContext, CPoint &where)
-{
-	//internredraw();
-}
-
-
-void CPreview::fillsine()
-{
-	for(long i=0;i<size.width()-X_PAD;i++)
-		sinarray[i] = (float)sin((float)i*2.0*3.1415/(float)(size.width()-X_PAD));
-}
+//------------------------------------------------------------------------
+} // SmartElectronix

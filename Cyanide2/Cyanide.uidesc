@@ -168,7 +168,7 @@
 							"corona-line-cap-butt": "false",
 							"corona-outline": "false",
 							"corona-outline-width-add": "2",
-							"default-value": "0.5",
+							"default-value": "0.8",
 							"handle-bitmap": "knob_handle",
 							"handle-color": "~ WhiteCColor",
 							"handle-line-width": "8",
@@ -240,7 +240,7 @@
 							"corona-line-cap-butt": "false",
 							"corona-outline": "false",
 							"corona-outline-width-add": "2",
-							"default-value": "0",
+							"default-value": "1",
 							"handle-bitmap": "knob_handle",
 							"handle-color": "~ WhiteCColor",
 							"handle-line-width": "8",
@@ -276,7 +276,7 @@
 							"corona-line-cap-butt": "false",
 							"corona-outline": "false",
 							"corona-outline-width-add": "2",
-							"default-value": "0",
+							"default-value": "0.8",
 							"handle-bitmap": "knob_handle",
 							"handle-color": "~ WhiteCColor",
 							"handle-line-width": "8",
@@ -348,7 +348,7 @@
 							"corona-line-cap-butt": "false",
 							"corona-outline": "false",
 							"corona-outline-width-add": "2",
-							"default-value": "0.98",
+							"default-value": "1",
 							"handle-bitmap": "knob_handle",
 							"handle-color": "~ WhiteCColor",
 							"handle-line-width": "8",
@@ -413,6 +413,18 @@
 							"wants-focus": "true",
 							"wheel-inc-value": "0.1",
 							"zoom-factor": "1.5"
+						}
+					},
+					"CView": {
+						"attributes": {
+							"class": "CView",
+							"custom-view-name": "Preview",
+							"mouse-enabled": "true",
+							"opacity": "1",
+							"origin": "82, 286",
+							"size": "218, 56",
+							"transparent": "false",
+							"wants-focus": "false"
 						}
 					}
 				}

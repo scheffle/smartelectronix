@@ -9,6 +9,8 @@ set(${targetname}_sources
 	CyanideProcessor.cpp
 	ShaperView.cpp
 	ShaperView.h
+	Preview.cpp
+	Preview.h
 )
 
 add_library(${targetname} STATIC ${${targetname}_sources})

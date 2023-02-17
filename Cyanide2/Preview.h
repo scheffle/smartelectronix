@@ -1,37 +1,32 @@
-#if !defined(AFX_PREVIEW_H__90B1A060_753A_11D4_9312_9C385F79CE38__INCLUDED_)
-#define AFX_PREVIEW_H__90B1A060_753A_11D4_9312_9C385F79CE38__INCLUDED_
-
-#if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
 
-#include "vstgui.h"
-#include "Shaper.h"
+#include "CyanideAlgo.h"
+#include "vstgui/lib/cview.h"
+#include <vector>
 
-class CShaper;
+//------------------------------------------------------------------------
+namespace SmartElectronix {
 
-class CPreview:public CControl
+class CPreview : public VSTGUI::CView
 {
 public:
-	CPreview(CRect& size, CControlListener *listener, long tag, CBitmap *background, CShaper *pShaper);
-	virtual ~CPreview();
+	CPreview ();
 
-	void mouse(CDrawContext *pContext, CPoint &where);
-	void draw(CDrawContext* pDC);
+	void setViewSize (const VSTGUI::CRect& rect, bool invalid = true) override;
+	void draw (VSTGUI::CDrawContext* pDC) override;
 
+	void dataSetChanged (const SplinePointDataSet& dataSet);
 private:
-	void internredraw();
+	static constexpr auto X_PAD = 8;
+	static constexpr auto Y_PAD = 8;
 
-	void fillsine();
+	void fillsine ();
 
-	COffscreenContext *OSDC;
+	std::vector<float> sinarray;
+	std::vector<float> tmparray;
 
-	float *sinarray;
-	float *tmparray;
-
-	CShaper *pShaper;
-
-	CBitmap *hBackground;
+	Shaper<float> shaper;
 };
 
-#endif
+//------------------------------------------------------------------------
+} // SmartElectronix

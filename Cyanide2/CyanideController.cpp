@@ -1,6 +1,8 @@
 #include "../vst3/parameter.h"
 #include "CyanideCommon.h"
+#include "Preview.h"
 #include "ShaperView.h"
+#include "vstgui/lib/iviewlistener.h"
 #include "vstgui/plugin-bindings/vst3editor.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "base/source/fstreamer.h"
@@ -14,7 +16,7 @@ using namespace VST3;
 using namespace VSTGUI;
 
 //------------------------------------------------------------------------
-struct CyanideController final : public EditControllerEx1, public VST3EditorDelegate
+struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewListenerAdapter
 {
 	using Parameter = VST3::Parameter;
 
@@ -74,16 +76,33 @@ struct CyanideController final : public EditControllerEx1, public VST3EditorDele
 					sendMessage (message);
 					message->release ();
 				}
-
+				for (auto& preview : previewViews)
+					preview->dataSetChanged (dataSet);
 			});
 			if (auto bitmap = description->getBitmap ("shaper_handle"))
 				view->setHandle (bitmap);
 			return view;
 		}
+		if (name == std::string_view ("Preview"))
+		{
+			auto preview = new CPreview ();
+			preview->registerViewListener (this);
+			previewViews.emplace_back (preview);
+			preview->dataSetChanged (dataSet);
+			return preview;
+		}
 		return nullptr;
+	}
+	void viewWillDelete (CView* view) override
+	{
+		auto it = std::find (previewViews.begin (), previewViews.end (), view);
+		if (it != previewViews.end ())
+			previewViews.erase (it);
+		view->unregisterViewListener (this);
 	}
 
 	SplinePointDataSet dataSet;
+	std::vector<CPreview*> previewViews;
 };
 
 //------------------------------------------------------------------------
