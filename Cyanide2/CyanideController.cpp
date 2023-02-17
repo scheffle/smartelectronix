@@ -16,9 +16,33 @@ using namespace VST3;
 using namespace VSTGUI;
 
 //------------------------------------------------------------------------
+enum class CyanideUIParam
+{
+	Reset,
+	Guides,
+
+	Count,
+};
+
+//------------------------------------------------------------------------
+inline constexpr size_t asIndex (CyanideUIParam param)
+{
+	return static_cast<size_t> (param);
+}
+
+//------------------------------------------------------------------------
+static constexpr std::array<VST3::ParamDesc, asIndex (CyanideUIParam::Count)>
+    cyanideUIParameterDescriptions = {{
+        {u"Reset", 0., {VST3::StepCount {1}}}, //
+        {u"Show Guides", 0., {VST3::StepCount {1}}},
+    }};
+
+//------------------------------------------------------------------------
 struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewListenerAdapter
 {
 	using Parameter = VST3::Parameter;
+
+	static constexpr int32_t UIParamOffset = 10000;
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
 	{
@@ -48,6 +72,13 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		return kInternalError;
 	}
 
+	Vst::Parameter* getParameterObject (ParamID tag) override
+	{
+		if (auto param = EditControllerEx1::getParameterObject (tag))
+			return param;
+		return uiParameters.getParameter (tag);
+	}
+
 	void createParameters ()
 	{
 		for (auto pid = 0; pid < asIndex (CyanideParam::Count); ++pid)
@@ -57,6 +88,42 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		}
 		parameters.getParameter (asIndex (CyanideParam::Bypass))->getInfo ().flags |=
 		    Vst::ParameterInfo::kIsBypass;
+
+		for (auto pid = 0; pid < asIndex (CyanideUIParam::Count); ++pid)
+		{
+			auto param = new Parameter (pid + UIParamOffset, cyanideUIParameterDescriptions[pid]);
+			uiParameters.addParameter (param);
+		}
+		if (auto param = static_cast<Parameter*> (
+		        uiParameters.getParameter (asIndex (CyanideUIParam::Reset) + UIParamOffset)))
+		{
+			param->addListener ([&] (auto&, auto value) {
+				if (value > 0.5)
+				{
+					dataSet.reset ();
+					forAllShaperViews ([] (auto&& v) { v->invalid (); });
+					forAllPreviews ([&] (auto&& v) { v->dataSetChanged (dataSet); });
+					sendDataSet ();
+				}
+			});
+		}
+		if (auto param = static_cast<Parameter*> (
+		        uiParameters.getParameter (asIndex (CyanideUIParam::Guides) + UIParamOffset)))
+		{
+			param->addListener ([&] (auto&, auto value) {
+				forAllShaperViews ([&] (auto&& v) { v->setGuides (value > 0.5); });
+			});
+		}
+	}
+
+	void sendDataSet ()
+	{
+		if (auto message = allocateMessage ())
+		{
+			fillMessageWithDataSet (*message, dataSet);
+			sendMessage (message);
+			message->release ();
+		}
 	}
 
 	IPlugView* createView (FIDString name) override
@@ -64,23 +131,21 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		return new VSTGUI::VST3Editor (this, "Cyanide", "Cyanide.uidesc");
 	}
 
+	bool isPrivateParameter (const ParamID paramID) override { return paramID >= UIParamOffset; }
+
 	CView* createCustomView (UTF8StringPtr name, const UIAttributes& attributes,
 	                         const IUIDescription* description, VST3Editor* editor) override
 	{
 		if (name == std::string_view ("ShaperView"))
 		{
 			auto view = new ShaperView (dataSet, [this] () {
-				if (auto message = allocateMessage ())
-				{
-					fillMessageWithDataSet (*message, dataSet);
-					sendMessage (message);
-					message->release ();
-				}
-				for (auto& preview : previewViews)
-					preview->dataSetChanged (dataSet);
+				sendDataSet ();
+				forAllPreviews ([&] (auto&& v) { v->dataSetChanged (dataSet); });
 			});
 			if (auto bitmap = description->getBitmap ("shaper_handle"))
 				view->setHandle (bitmap);
+			shaperViews.emplace_back (view);
+			view->registerViewListener (this);
 			return view;
 		}
 		if (name == std::string_view ("Preview"))
@@ -98,11 +163,32 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		auto it = std::find (previewViews.begin (), previewViews.end (), view);
 		if (it != previewViews.end ())
 			previewViews.erase (it);
+		else
+		{
+			auto it2 = std::find (shaperViews.begin (), shaperViews.end (), view);
+			if (it2 != shaperViews.end ())
+				shaperViews.erase (it2);
+		}
 		view->unregisterViewListener (this);
 	}
 
+	template <typename Proc>
+	void forAllShaperViews (Proc proc)
+	{
+		std::for_each (shaperViews.begin (), shaperViews.end (), proc);
+	}
+
+	template <typename Proc>
+	void forAllPreviews (Proc proc)
+	{
+		std::for_each (previewViews.begin (), previewViews.end (), proc);
+	}
+
+	ParameterContainer uiParameters;
+
 	SplinePointDataSet dataSet;
 	std::vector<CPreview*> previewViews;
+	std::vector<ShaperView*> shaperViews;
 };
 
 //------------------------------------------------------------------------

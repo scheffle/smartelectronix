@@ -294,11 +294,25 @@ void ShaperView::draw (CDrawContext* OSDC)
 	CRect R (0, 0, size.getWidth (), size.getHeight ());
 	CPoint offset (size.left, size.top);
 
+	// the spline
+	if (dataSet.numPoints >= SplinePointDataSet::degree)
+	{
+		OSDC->setFrameColor (MakeCColor (0, 0, 0, 200));
+		OSDC->setLineWidth (OSDC->getHairlineSize ());
+		DrawBSpline (OSDC);
+	}
+	else
+	{
+		OSDC->setFrameColor (kBlackCColor);
+		OSDC->setLineWidth (1.5);
+		DrawSpline (OSDC);
+	}
+
 	// handles & guides...
 	CCoord x, y;
 
-	CCoord dx = (CCoord) (hHandle->getWidth () * 0.5f);
-	CCoord dy = (CCoord) (hHandle->getHeight () * 0.5f);
+	CCoord dx = (CCoord) (hHandle->getWidth () * 0.5);
+	CCoord dy = (CCoord) (hHandle->getHeight () * 0.5);
 
 	OSDC->setLineStyle (kLineSolid);
 	OSDC->setLineWidth (1.);
@@ -306,7 +320,7 @@ void ShaperView::draw (CDrawContext* OSDC)
 	CPoint P1, P2;
 	if (guides)
 	{
-		OSDC->setFrameColor (kWhiteCColor);
+		OSDC->setFrameColor (MakeCColor (255, 255, 255, 120));
 		ConvertToScreen (dataSet.points[0], P1);
 		for (int32_t i = 0; i < dataSet.numPoints; i++)
 		{
@@ -335,21 +349,6 @@ void ShaperView::draw (CDrawContext* OSDC)
 			hHandle->draw (OSDC, R);
 		}
 	}
-
-	// the spline
-	if (dataSet.numPoints >= SplinePointDataSet::degree)
-	{
-		OSDC->setFrameColor (MakeCColor (0, 0, 0, 200));
-		OSDC->setLineWidth (OSDC->getHairlineSize ());
-		DrawBSpline (OSDC);
-	}
-	else
-	{
-		OSDC->setFrameColor (kBlackCColor);
-		OSDC->setLineWidth (1.5);
-		DrawSpline (OSDC);
-	}
-
 	setDirty (false);
 }
 

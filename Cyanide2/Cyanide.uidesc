@@ -10,10 +10,13 @@
 				}
 			},
 			"guides": {
-				"path": "resource/guides.bmp",
+				"mulitframe-frames-per-row": "1",
+				"multiframe-num-frames": "2",
+				"multiframe-size": "10, 11",
+				"path": "resource/guides.png",
 				"data": {
 					"encoding": "base64",
-					"data": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAWCAIAAAB2RJoKAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAACqADAAQAAAABAAAAFgAAAACeaMJ2AAABcElEQVQoFaVRvWrCUBjNVdsoFGwpSB3yBNfNycwZHEOG7C5CBnEwex8gy30DMyaDrhLMfJEMTuILOAgFoYlaGiu0J14bHNKpl8vl+845309OyHa7lSQpCALHceI4rtfrjLFWqwUwO6CRU0rn8zli13U7nQ4CcUgURYZhhGGIOlFw+5aR6Lrebrdv0Twuy7Js23a1WsXg5XK52WxmsxnARqMBUSUXLhYLz/OwBOccoNiOmKYJqN/vCx16aJo2nU4VRQFSHo/HlmWlaYpkvV4Ph8PBYKCqqlATfAAqfN9PkgQQiJxDmtFCWPiWCtEcvNL3nD/2ei/N5rOmVVarnM5MfWfsROluMkGM9/PW1LcoejKMXRh+F5r6Kkmprn/9YWoFkw6jkRiGDRAAOanq+fJPM1NFWzkIap53pvSO81KSHC40OZomoI9fU6HG8jFj1+qjbSOHHA3Jfv/gOGm3KzhIM9dIHNd8HwrkEOEiEOd/pv4AtA65bFkj6S8AAAAASUVORK5CYII="
+					"data": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAWCAYAAAD5Jg1dAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAACqADAAQAAAABAAAAFgAAAACeaMJ2AAABSklEQVQoFbVSMU6EUBAdXSy2odmYWHCATTgB9CRbUJCQcIM9AReQG9BvQwkFJ6AnhBoSjmA0GsU1mlXznfcFAqxxCyMFM/+/4c28eRB1TxRFQtd1oWmajFmWiR4bYhiGExAfGYYxLSzLUrI0TTMFBprvZMHh2nEcsm37bIZNjkpVVeT7vrwEa13XMse9aZpkWZYkUMafFUVBcRwTi6I8z8cQked5IgiCyXxghnrMP1TjoKqq4PYiTVPRrwmbGIo4kf3BkCQJtW0rMczmuu6v4sYkf8zveb7XzUbwYOLAVt79ZOEjDw4QxeiH+Da38JZVv/Mqbk5YSPvtVoDx1OQKe0j7zsK+LSLuD7ymy7GFV+u13NkD/17L3Y4+2MILtvC826vs9sIWPs0sBHCkHGI+2cJnthBqwYoinCVT95ItoXjJFvatMNvq3y38AmMwxNpRjGZuAAAAAElFTkSuQmCC"
 				}
 			},
 			"knob_back": {
@@ -31,24 +34,27 @@
 				}
 			},
 			"knob_handle": {
-				"path": "resource/knob_handle.bmp",
+				"path": "resource/knob_handle.png",
 				"data": {
 					"encoding": "base64",
-					"data": "iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAIAAABvrngfAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAABqADAAQAAAABAAAABgAAAABrkD2lAAAALUlEQVQIHWP8//8/AxoACtXV1UEEgQyQCjRVQC4TmiYgFySErBHIZUTTCBQCAGCkF91fDzo3AAAAAElFTkSuQmCC"
+					"data": "iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAYAAADgzO9IAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAABqADAAQAAAABAAAABgAAAABrkD2lAAAALUlEQVQIHWNgwAfq6ur+A+XBGMpmYIRqAAkiA0YmZB4yGywB1A4XQ2bDBZEZANZBCuo5Edh5AAAAAElFTkSuQmCC"
 				}
 			},
 			"reset": {
-				"path": "resource/reset.bmp",
+				"mulitframe-frames-per-row": "1",
+				"multiframe-num-frames": "2",
+				"multiframe-size": "10, 11",
+				"path": "resource/reset.png",
 				"data": {
 					"encoding": "base64",
-					"data": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAWCAIAAAB2RJoKAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAACqADAAQAAAABAAAAFgAAAACeaMJ2AAABMElEQVQoFa1QO26DQBDddRxZkSxIIqXkAgs1EpxgayhcU3ARt1BwA2pOsELiGpag3sJuImVlRVYS8nl4nTURdpcRLI9582ZmH+Gcu65rWVYQBDiLotiOgoJO0zQMQ0KIUsr3/a7rgHXMIdVISllVlfk90fjEcaz7o1NZlpo402guhMBUz/PGHPAMrxYlSVLX9QUaKeiapsmyLM/zccWg1mHbNiqwYBRFuIJO0rZtgcCdqgjBCMaY4zjIUHhgiCk4N59yg/rA+Y2UeD5c93az2a/Xh9XKlM6BkHo/mkqVevL9P3T/ayoa3FUVehgpwKB+jGNkvyzrjfOXqamvaboQYl8U/UVTteg+SRbXTIXuuWmWWba8Zuq3baNiJuVDFOEKekG6O5oKziyMET1jn/9g6g87MYk0+zZfygAAAABJRU5ErkJggg=="
+					"data": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAWCAYAAAD5Jg1dAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAACqADAAQAAAABAAAAFgAAAACeaMJ2AAABO0lEQVQoFa2RP2qEQBjFR4s0CRICgRQeQPAEewDB3hNYWFt4DBt7C72AJ9AT2Av2NiFhw0IC+bNJJu9NdmZdEbZZm2/8vjffPN5PhGEofd+XjuPIzWajalEUUiw/CpumMYNxHJV4qbOxzfT6vpdlWYp5Tw9tHqIo4lCmaSpgQVRVpefHmmWZTJJEuq4r27Y1Fo6K/5PaCJ9qSxzHoq7rVbES8k4QBFbXdSLPc8FXVjfqpud51jAM1jRNglExAT0T/DlpHCa0wBSM8PKHd5D5QoY/QPgBX6y7NYQUbmcIH+GZ4qUl+3uG8Anmr4FwP+vpCyrHOyDk8w4Q/gLhbg3hK8J9A8I9ED6fQ/gJhNxyC4Qv5xDeA+EWCG+AkK9ob7oa1mw8AOEVENpAyKiYgBYK/pw0DhNaYApGePHDH3v5qKXA0nH8AAAAAElFTkSuQmCC"
 				}
 			},
 			"shaper_handle": {
-				"path": "resource/shaper_handle.bmp",
+				"path": "resource/shaper_handle.png",
 				"data": {
 					"encoding": "base64",
-					"data": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAACqADAAQAAAABAAAACgAAAAA7eLj1AAAASElEQVQYGWP8//8/A27AApc6e/YsnG1sbAxlA3UDwZkzZyAMCAnnMmDKIatgghuIlUGZNMhuIIC7BY3LCORDbMXqMYQ0VqcBALE/ZRV09lCxAAAAAElFTkSuQmCC"
+					"data": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAACqADAAQAAAABAAAACgAAAAA7eLj1AAAAR0lEQVQYGWNgIBIwIqs7c+bMf2S+iYkJijxYDl0RSBBDDEMAyViYHBOSGF4m9RXCrYO5BS4AZCCLoXgfWQKkAWvwIJuEjQ0AcmMcW/g1VU0AAAAASUVORK5CYII="
 				}
 			},
 			"splash": {
@@ -81,6 +87,8 @@
 			"PreFilter": "2",
 			"PreGain": "1",
 			"PreType": "5",
+			"UI-Guides": "10001",
+			"UI-Reset": "10000",
 			"bypass": "0"
 		},
 		"custom": {
@@ -101,7 +109,7 @@
 				"SplitViewSize_1_1": "0.5126300148588409655303621548227965831757",
 				"SplitViewSize_2_0": "0.6494023904382469902785146587120834738016",
 				"SplitViewSize_2_1": "0.3439575033200531484212092436791863292456",
-				"TabSwitchValue": "0",
+				"TabSwitchValue": "1",
 				"Version": "1",
 				"ViewBackground": "3"
 			},
@@ -113,10 +121,13 @@
 				"SelectedRow": "30"
 			},
 			"UIBitmapsDataSource": {
-				"SelectedRow": "2"
+				"SelectedRow": "1"
 			},
 			"UIGradientsDataSource": {
 				"SelectedRow": "-1"
+			},
+			"UITagsDataSource": {
+				"SelectedRow": "8"
 			}
 		},
 		"templates": {
@@ -181,7 +192,7 @@
 							"size": "28, 28",
 							"skip-handle-drawing": "false",
 							"transparent": "false",
-							"value-inset": "5",
+							"value-inset": "5.5",
 							"wants-focus": "true",
 							"wheel-inc-value": "0.1",
 							"zoom-factor": "1.5"
@@ -217,7 +228,7 @@
 							"size": "28, 28",
 							"skip-handle-drawing": "false",
 							"transparent": "false",
-							"value-inset": "5",
+							"value-inset": "5.5",
 							"wants-focus": "true",
 							"wheel-inc-value": "0.1",
 							"zoom-factor": "1.5"
@@ -253,7 +264,7 @@
 							"size": "28, 28",
 							"skip-handle-drawing": "false",
 							"transparent": "false",
-							"value-inset": "5",
+							"value-inset": "5.5",
 							"wants-focus": "true",
 							"wheel-inc-value": "0.1",
 							"zoom-factor": "1.5"
@@ -289,7 +300,7 @@
 							"size": "28, 28",
 							"skip-handle-drawing": "false",
 							"transparent": "false",
-							"value-inset": "5",
+							"value-inset": "5.5",
 							"wants-focus": "true",
 							"wheel-inc-value": "0.1",
 							"zoom-factor": "1.5"
@@ -325,7 +336,7 @@
 							"size": "28, 28",
 							"skip-handle-drawing": "false",
 							"transparent": "false",
-							"value-inset": "5",
+							"value-inset": "5.5",
 							"wants-focus": "true",
 							"wheel-inc-value": "0.1",
 							"zoom-factor": "1.5"
@@ -361,7 +372,7 @@
 							"size": "28, 28",
 							"skip-handle-drawing": "false",
 							"transparent": "false",
-							"value-inset": "5",
+							"value-inset": "5.5",
 							"wants-focus": "true",
 							"wheel-inc-value": "0.1",
 							"zoom-factor": "1.5"
@@ -409,7 +420,7 @@
 							"size": "28, 28",
 							"skip-handle-drawing": "false",
 							"transparent": "false",
-							"value-inset": "5",
+							"value-inset": "5.5",
 							"wants-focus": "true",
 							"wheel-inc-value": "0.1",
 							"zoom-factor": "1.5"
@@ -425,6 +436,42 @@
 							"size": "218, 56",
 							"transparent": "false",
 							"wants-focus": "false"
+						}
+					},
+					"CKickButton": {
+						"attributes": {
+							"bitmap": "reset",
+							"class": "CKickButton",
+							"control-tag": "UI-Reset",
+							"default-value": "0",
+							"height-of-one-image": "10",
+							"max-value": "1",
+							"min-value": "0",
+							"mouse-enabled": "true",
+							"opacity": "1",
+							"origin": "276, 271",
+							"size": "10, 10",
+							"sub-pixmaps": "0",
+							"transparent": "false",
+							"wants-focus": "false",
+							"wheel-inc-value": "0.1"
+						}
+					},
+					"COnOffButton": {
+						"attributes": {
+							"bitmap": "guides",
+							"class": "COnOffButton",
+							"control-tag": "UI-Guides",
+							"default-value": "0",
+							"max-value": "1",
+							"min-value": "0",
+							"mouse-enabled": "true",
+							"opacity": "1",
+							"origin": "289, 271",
+							"size": "10, 10",
+							"transparent": "false",
+							"wants-focus": "false",
+							"wheel-inc-value": "0.1"
 						}
 					}
 				}

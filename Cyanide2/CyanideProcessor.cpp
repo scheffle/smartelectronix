@@ -16,7 +16,8 @@ using namespace Steinberg::Vst;
 //------------------------------------------------------------------------
 struct CyanideProcessor final : AudioEffect
 {
-	using TransferData = RTTransferT<SplinePointDataSet>;
+	using TransferDataFloat = RTTransferT<Shaper<float>::DataArray>;
+	using TransferDataDouble = RTTransferT<Shaper<double>::DataArray>;
 
 	CyanideProcessor ()
 	{
@@ -78,7 +79,7 @@ struct CyanideProcessor final : AudioEffect
 		{
 			parameter = std::move (params->first);
 			dataSet = std::move (params->second);
-			transferData.transferObject_ui (std::make_unique<SplinePointDataSet> (dataSet));
+			prepareNewShapeDataArray ();
 			return kResultTrue;
 		}
 		return kInternalError;
@@ -97,9 +98,25 @@ struct CyanideProcessor final : AudioEffect
 		if (auto data = dataSetFromMessage (*message))
 		{
 			dataSet = std::move (*data);
-			transferData.transferObject_ui (std::make_unique<SplinePointDataSet> (dataSet));
+			prepareNewShapeDataArray ();
 		}
 		return kResultTrue;
+	}
+
+	void prepareNewShapeDataArray ()
+	{
+		if (floatAlgo)
+		{
+			auto dataArray = std::make_unique<Shaper<float>::DataArray> ();
+			Shaper<float>::updatedata (dataSet, *dataArray.get ());
+			transferDataFloat.transferObject_ui (std::move (dataArray));
+		}
+		else if (doubleAlgo)
+		{
+			auto dataArray = std::make_unique<Shaper<double>::DataArray> ();
+			Shaper<double>::updatedata (dataSet, *dataArray.get ());
+			transferDataDouble.transferObject_ui (std::move (dataArray));
+		}
 	}
 
 	void setParameter (ParamID param, ParamValue value)
@@ -128,26 +145,21 @@ struct CyanideProcessor final : AudioEffect
 		if (data.inputParameterChanges)
 			handleParameterChanges (data.inputParameterChanges);
 
-		transferData.accessTransferObject_rt ([&] (const auto& data) {
-			if (floatAlgo)
-			{
-				floatAlgo->getShaper ().updatedata (data, floatAlgo->getShaper ().getData ());
-			}
-			else if (doubleAlgo)
-			{
-				doubleAlgo->getShaper ().updatedata (data, doubleAlgo->getShaper ().getData ());
-			}
-		});
-
 		if (data.numSamples <= 0)
 			return kResultTrue;
 
 		if (floatAlgo)
 		{
+			transferDataFloat.accessTransferObject_rt ([&] (auto& data) {
+				std::swap (floatAlgo->getShaper ().getData (), data);
+			});
 			process<SymbolicSampleSizes::kSample32> (floatAlgo.get (), data);
 		}
 		else if (doubleAlgo)
 		{
+			transferDataDouble.accessTransferObject_rt ([&] (auto& data) {
+				std::swap (doubleAlgo->getShaper ().getData (), data);
+			});
 			process<SymbolicSampleSizes::kSample64> (doubleAlgo.get (), data);
 		}
 		return kResultTrue;
@@ -200,7 +212,8 @@ struct CyanideProcessor final : AudioEffect
 	std::unique_ptr<CyanideAlgoFloat> floatAlgo;
 	std::unique_ptr<CyanideAlgoDouble> doubleAlgo;
 	CyanideParameters parameter {{}};
-	TransferData transferData {};
+	TransferDataFloat transferDataFloat {};
+	TransferDataDouble transferDataDouble {};
 	SplinePointDataSet dataSet {};
 };
 
