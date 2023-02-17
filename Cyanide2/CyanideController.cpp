@@ -104,6 +104,7 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 					forAllShaperViews ([] (auto&& v) { v->invalid (); });
 					forAllPreviews ([&] (auto&& v) { v->dataSetChanged (dataSet); });
 					sendDataSet ();
+					setDirty (true);
 				}
 			});
 		}
@@ -141,6 +142,7 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 			auto view = new ShaperView (dataSet, [this] () {
 				sendDataSet ();
 				forAllPreviews ([&] (auto&& v) { v->dataSetChanged (dataSet); });
+				setDirty (true);
 			});
 			if (auto bitmap = description->getBitmap ("shaper_handle"))
 				view->setHandle (bitmap);
