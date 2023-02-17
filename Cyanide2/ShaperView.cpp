@@ -295,6 +295,7 @@ void ShaperView::draw (CDrawContext* OSDC)
 	CPoint offset (size.left, size.top);
 
 	// the spline
+#if 0 // looks strange and seems to be a late addition
 	if (dataSet.numPoints >= SplinePointDataSet::degree)
 	{
 		OSDC->setFrameColor (MakeCColor (0, 0, 0, 200));
@@ -302,6 +303,7 @@ void ShaperView::draw (CDrawContext* OSDC)
 		DrawBSpline (OSDC);
 	}
 	else
+#endif
 	{
 		OSDC->setFrameColor (kBlackCColor);
 		OSDC->setLineWidth (1.5);
