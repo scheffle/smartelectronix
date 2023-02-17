@@ -1,68 +1,64 @@
-// ShaperView.h: interface for the CShaperView class.
-//
-//////////////////////////////////////////////////////////////////////
-
-#if !defined(AFX_SHAPERVIEW_H__19B98E40_F9EE_11D3_A03E_00AA00419C92__INCLUDED_)
-#define AFX_SHAPERVIEW_H__19B98E40_F9EE_11D3_A03E_00AA00419C92__INCLUDED_
-
-#if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
 
-#include "shaper.h"
-#include "vstgui.h"
-#include "spline.h"
-#include "Preview.h"
+#include "CyanideCommon.h"
+#include "vstgui/lib/cview.h"
 
-class CShaper;
+//------------------------------------------------------------------------
+namespace SmartElectronix {
 
-#define DISTANCE (0.002f)
-#define N_LINES (200)
-
-class CShaperView : public CControl
+//------------------------------------------------------------------------
+class ShaperView : public VSTGUI::CView
 {
 public:
-	CShaperView(CRect& size, CControlListener *listener, long tag, CBitmap *background, CBitmap *handle, CShaper *pShaper);
-	virtual ~CShaperView();
-	
-	void mouse(CDrawContext *pContext, CPoint &where);
-	void draw(CDrawContext* pDC);
-	
-	float getValue();
+	using SplinePoint = SplinePoint<double>;
+	using DataSetChangedCallback = std::function<void ()>;
 
-	bool getSelectedXY(float &x, float &y);
-	void reset();
-	void setGuides(bool g);
-	
+	ShaperView (SplinePointDataSet& dataSet, const DataSetChangedCallback& changeCallback);
+
+	void setHandle (VSTGUI::CBitmap* handle);
+	void setViewSize (const VSTGUI::CRect& rect, bool invalid = true) override;
+
+	void onMouseDownEvent (VSTGUI::MouseDownEvent& event) override;
+	void onMouseMoveEvent (VSTGUI::MouseMoveEvent& event) override;
+	void onMouseUpEvent (VSTGUI::MouseUpEvent& event) override;
+	void onMouseCancelEvent (VSTGUI::MouseCancelEvent& event) override;
+
+	void draw (VSTGUI::CDrawContext* OSDC) override;
+
+	bool getSelectedXY (float& x, float& y);
+	void reset ();
+	void setGuides (bool g);
+
 private:
-	void InternRedraw();
+	static constexpr auto DISTANCE = 0.002;
+	static constexpr auto N_LINES = 200;
 
-	void DrawSpline();
-	void DrawBSpline();
+	void onSizeChange ();
 
-	bool onMouseMove(SplinePoint point);
-	bool OnLButtonUp(SplinePoint point);
-	bool onLButtonDown(SplinePoint point);
-	bool onRButtonDown(SplinePoint point);
-	void ConvertToScreen(SplinePoint p, CPoint &P);
-	void ConvertFromScreen(CPoint P, SplinePoint &p);
-	void InsertPoint(float x, float y);
+	void DrawSpline (VSTGUI::CDrawContext* OSDC);
+	void DrawBSpline (VSTGUI::CDrawContext* OSDC);
 
-	CShaper *pShaper;
-	
-	CBitmap *hBackground;
-	CBitmap *hHandle;
+	bool onMouseMove (SplinePoint point);
+	bool OnLButtonUp (SplinePoint point);
+	bool onLButtonDown (SplinePoint point);
+	bool onRButtonDown (SplinePoint point);
+	void ConvertToScreen (SplinePoint p, VSTGUI::CPoint& P);
+	void ConvertFromScreen (VSTGUI::CPoint P, SplinePoint& p);
+	void InsertPoint (double x, double y);
+
+	VSTGUI::SharedPointer<VSTGUI::CBitmap> hHandle;
 
 	SplinePoint lines[N_LINES];
-	
-	float minx, miny, maxx, maxy;
-	
-	long selectedIndex;
 
-	COffscreenContext *OSDC;
+	float minx {}, miny {}, maxx {}, maxy {};
 
-	bool guides;
+	int32_t selectedIndex {-1};
+
+	bool guides {false};
+
+	SplinePointDataSet& dataSet;
+	DataSetChangedCallback changed;
 };
 
-#endif // !defined(AFX_SHAPERVIEW_H__19B98E40_F9EE_11D3_A03E_00AA00419C92__INCLUDED_)
-
+//------------------------------------------------------------------------
+} // SmartElectronix

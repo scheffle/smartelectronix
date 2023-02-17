@@ -14,6 +14,7 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "../SupaTrigga/SupaTriggerCommon.h"
 #include "../Madshifta/MadshiftaCommon.h"
 #include "../H2O/H2OCommon.h"
+#include "../Cyanide2/CyanideCommon.h"
 
 #include "public.sdk/source/main/pluginfactory_constexpr.h"
 
@@ -21,7 +22,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 
 //------------------------------------------------------------------------
-BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 8)
+BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 10)
 
 //------------------------------------------------------------------------
 DEF_CLASS  (SmartElectronix::SupaPhaserProcessorUID,
@@ -106,6 +107,27 @@ DEF_CLASS  (SmartElectronix::H2OControllerUID,
 			"1.0.0",
 			kVstVersionString,
 			SmartElectronix::createH2OController, nullptr)
+
+//------------------------------------------------------------------------
+DEF_CLASS  (SmartElectronix::CyanideProcessorUID,
+			PClassInfo::kManyInstances,
+			kVstAudioEffectClass,
+			"Cyanide2",
+			Vst::kDistributable,
+			Vst::PlugType::kFxReverb,
+			"1.0.0",
+			kVstVersionString,
+			SmartElectronix::createCyanideProcessor, nullptr)
+
+DEF_CLASS  (SmartElectronix::CyanideControllerUID,
+			PClassInfo::kManyInstances,
+			kVstComponentControllerClass,
+			"Cyanide2",
+			Vst::kDistributable,
+			"",
+			"1.0.0",
+			kVstVersionString,
+			SmartElectronix::createCyanideController, nullptr)
 
 //------------------------------------------------------------------------
 END_FACTORY

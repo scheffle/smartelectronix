@@ -12,6 +12,7 @@ project(Smartelectronix VERSION 1.0.0)
 add_subdirectory(${vst3sdk_SOURCE_DIR} ${PROJECT_BINARY_DIR}/vst3sdk)
 smtg_enable_vst3_sdk()
 
+add_subdirectory(Cyanide2)
 add_subdirectory(H2O)
 add_subdirectory(Madshifta)
 add_subdirectory(SupaPhaser)
@@ -30,6 +31,7 @@ smtg_target_add_plugin_resources(Bram-Smartelectronix
 		"SupaPhaser/SupaPhaser.uidesc"
 		"Madshifta/Madshifta.uidesc"
 		"H2O/H2O.uidesc"
+		"Cyanide2/Cyanide.uidesc"
 )
 
 smtg_target_add_plugin_resources(Bram-Smartelectronix
@@ -51,4 +53,5 @@ target_link_libraries(Bram-Smartelectronix PRIVATE
 	SupaTrigga
 	Madshifta
 	H2O
+	Cyanide
 )
