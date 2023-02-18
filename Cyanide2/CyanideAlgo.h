@@ -32,7 +32,7 @@ public:
 		settype (0.);
 	}
 
-	void process (FloatT* input, FloatT* output, int32_t filter, int32_t nSamp)
+	SMTG_ALWAYS_INLINE void process (FloatT* input, FloatT* output, int32_t filter, int32_t nSamp)
 	{
 		int32_t realfreq = freq >> 2;
 
@@ -136,7 +136,7 @@ public:
 	}
 
 private:
-	void process (FloatT* input, FloatT* output, int32_t nSamp)
+	SMTG_ALWAYS_INLINE void process (FloatT* input, FloatT* output, int32_t nSamp)
 	{
 		uint32_t realfreq = freq >> 2;
 
@@ -170,7 +170,8 @@ class Polyphase
 {
 public:
 	Polyphase () { suspend (); }
-	void Downsample (FloatT* input, FloatT* output, int32_t nSamples)
+
+	SMTG_ALWAYS_INLINE void Downsample (FloatT* input, FloatT* output, int32_t nSamples)
 	{
 		int32_t index = 0;
 		for (int32_t i = 0; i < nSamples; i++, index += 2)
@@ -196,7 +197,8 @@ public:
 			output[i] = (lout[2] + uout[2]) * 0.5;
 		}
 	}
-	void Upsample (FloatT* input, FloatT* output, int32_t nSamples)
+
+	SMTG_ALWAYS_INLINE void Upsample (FloatT* input, FloatT* output, int32_t nSamples)
 	{
 		int32_t index = 0;
 		for (int32_t i = 0; i < nSamples; i++)
@@ -480,7 +482,7 @@ public:
 	using DataArray = std::array<FloatT, table_size + 3>;
 	static constexpr int32_t degree = SplinePointDataSet::degree;
 
-	void process (FloatT* input, FloatT* output, int32_t nSamp)
+	SMTG_ALWAYS_INLINE void process (FloatT* input, FloatT* output, int32_t nSamp)
 	{
 		auto a = data[table_size + 1];
 		auto b = data[table_size + 2];
@@ -792,9 +794,9 @@ struct CyanideAlgo
 	Shaper<FloatT>& getShaper () { return shaper; }
 
 private:
-	inline FloatT dB2lin (FloatT f) { return std::pow (10, (f / 20.)); }
+	SMTG_ALWAYS_INLINE FloatT dB2lin (FloatT f) { return std::pow (10, (f / 20.)); }
 
-	inline FloatT gainMapScaled (FloatT mm)
+	SMTG_ALWAYS_INLINE FloatT gainMapScaled (FloatT mm)
 	{
 		FloatT db;
 		mm = 100.f - mm * 100.f;
@@ -823,7 +825,8 @@ private:
 
 		return dB2lin (db);
 	};
-	void amp (FloatT* input, FloatT* output, FloatT* noise, FloatT amount, int32_t nSamp) const
+	SMTG_ALWAYS_INLINE void amp (FloatT* input, FloatT* output, FloatT* noise, FloatT amount,
+	                             int32_t nSamp) const
 	{
 		int32_t i;
 		for (i = 0; i < nSamp / 4; i++)
@@ -844,7 +847,8 @@ private:
 		}
 	}
 
-	void mix (FloatT* output, FloatT* in1, FloatT* in2, FloatT a1, FloatT a2, int32_t nSamp) const
+	SMTG_ALWAYS_INLINE void mix (FloatT* output, FloatT* in1, FloatT* in2, FloatT a1, FloatT a2,
+	                             int32_t nSamp) const
 	{
 		int32_t i;
 		for (i = 0; i < nSamp / 4; i++)
