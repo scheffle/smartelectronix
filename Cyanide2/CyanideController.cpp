@@ -1,10 +1,11 @@
 #include "../vst3/parameter.h"
-#include "CyanideCommon.h"
+#include "CyanideAlgo.h"
 #include "Preview.h"
 #include "ShaperView.h"
 #include "vstgui/lib/iviewlistener.h"
 #include "vstgui/plugin-bindings/vst3editor.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
+#include "public.sdk/source/vst/utility/stringconvert.h"
 #include "base/source/fstreamer.h"
 
 //------------------------------------------------------------------------
@@ -88,6 +89,43 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		}
 		parameters.getParameter (asIndex (CyanideParam::Bypass))->getInfo ().flags |=
 		    Vst::ParameterInfo::kIsBypass;
+
+		auto fiftyFiftyDisplay = [] (const auto& param, auto norm, String128 outString) {
+			auto rhs = static_cast<int32_t> (norm * 100.);
+			auto lhs = 100 - rhs;
+			auto str = std::to_string (lhs) + "/" + std::to_string (rhs);
+			StringConvert::convert (str, outString);
+		};
+
+		if (auto param =
+		        static_cast<Parameter*> (parameters.getParameter (asIndex (CyanideParam::DryWet))))
+		{
+			param->setCustomToStringFunc (fiftyFiftyDisplay);
+		}
+		if (auto param =
+		        static_cast<Parameter*> (parameters.getParameter (asIndex (CyanideParam::PreType))))
+		{
+			param->setCustomToStringFunc (fiftyFiftyDisplay);
+		}
+		if (auto param = static_cast<Parameter*> (
+		        parameters.getParameter (asIndex (CyanideParam::PostType))))
+		{
+			param->setCustomToStringFunc (fiftyFiftyDisplay);
+		}
+		if (auto param = static_cast<Parameter*> (
+		        parameters.getParameter (asIndex (CyanideParam::PreFilter))))
+		{
+			param->setCustomToPlainFunc ([] (const auto&, ParamValue norm) {
+				return CyanideAlgoDouble::ButterXOver::calcFreq (norm, 44100.);
+			});
+		}
+		if (auto param = static_cast<Parameter*> (
+		        parameters.getParameter (asIndex (CyanideParam::PostFilter))))
+		{
+			param->setCustomToPlainFunc ([] (const auto&, ParamValue norm) {
+				return CyanideAlgoDouble::ButterXOver::calcFreq (norm, 44100.);
+			});
+		}
 
 		for (auto pid = 0; pid < asIndex (CyanideUIParam::Count); ++pid)
 		{

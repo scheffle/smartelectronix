@@ -135,6 +135,22 @@ public:
 		m1 = (a + b) * 0.5;
 	}
 
+	static double calcFreq (double norm, double sampleRate)
+	{
+		double freq = 100.0;
+		double mfreq;
+
+		if (sampleRate <= 44101.)
+			mfreq = std::pow (((sampleRate * 0.5 - 10.) / 100.0), (1.00 / (double)nPre));
+		else
+			mfreq = std::pow (((44100. * 0.5 - 10.) / 100.0), (1.00 / (double)nPre));
+
+		auto index = static_cast<size_t> (norm * (nPre - 1));
+		for (auto i = 0; i < index; ++i)
+			freq *= mfreq;
+		return freq;
+	}
+
 private:
 	SMTG_ALWAYS_INLINE void process (FloatT* input, FloatT* output, int32_t nSamp)
 	{
@@ -684,6 +700,9 @@ private:
 template <typename FloatT>
 struct CyanideAlgo
 {
+	static constexpr size_t nPre = 1024;
+	using ButterXOver = ButterXOver<FloatT, nPre>;
+
 	CyanideAlgo (CyanideParameters& parameter) : parameter (parameter)
 	{
 		for (size_t i = 0; i < FRAME_SIZE; i++)
@@ -868,10 +887,9 @@ private:
 	}
 
 	static constexpr size_t FRAME_SIZE = 64;
-	static constexpr size_t nPre = 1024;
 
 	Shaper<FloatT> shaper;
-	ButterXOver<FloatT, nPre> F1L, F2L, F1R, F2R;
+	ButterXOver F1L, F2L, F1R, F2R;
 	std::array<Polyphase<FloatT>, 8> P1, P2;
 
 	FloatT fOffset {};
