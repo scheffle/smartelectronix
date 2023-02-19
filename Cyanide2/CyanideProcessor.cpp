@@ -193,7 +193,7 @@ struct CyanideProcessor final : AudioEffect
 		}
 		else
 		{
-			ProcessDataSlicer slicer (32);
+			ProcessDataSlicer slicer (8);
 			slicer.process<SampleSize> (data, [&] (ProcessData& data) {
 				for (auto& p : parameter)
 					p.process ();
