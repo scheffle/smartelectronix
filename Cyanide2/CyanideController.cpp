@@ -21,7 +21,8 @@ enum class CyanideUIParam
 {
 	Reset,
 	Guides,
-
+	Zoom,
+	
 	Count,
 };
 
@@ -31,12 +32,19 @@ inline constexpr size_t asIndex (CyanideUIParam param)
 	return static_cast<size_t> (param);
 }
 
+static const constexpr std::array<double, 9> zoomFactors = {1.,   1.25, 1.5,  1.75, 2.,
+                                                            2.25, 2.5,  2.75, 3.};
+static const constexpr std::array<const char16_t*, 9> zoomFactorStrings = {
+    u"100 %", u"125 %", u"150 %", u"175 %", u"200 %", u"225 %", u"250 %", u"275 %", u"300 %"};
+
 //------------------------------------------------------------------------
 static constexpr std::array<VST3::ParamDesc, asIndex (CyanideUIParam::Count)>
     cyanideUIParameterDescriptions = {{
         {u"Reset", 0., {VST3::StepCount {1}}}, //
         {u"Show Guides", 0., {VST3::StepCount {1}}},
+        {u"Zoom", 0., {VST3::StepCount {zoomFactors.size () - 1}}, zoomFactorStrings.data ()},
     }};
+
 
 //------------------------------------------------------------------------
 struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewListenerAdapter
@@ -71,6 +79,52 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 			return kResultTrue;
 		}
 		return kInternalError;
+	}
+
+	static constexpr int32 stateID = 'cync';
+	static constexpr int32 stateVersion = 1;
+
+	tresult PLUGIN_API setState (IBStream* state) override
+	{
+		IBStreamer s (state, kLittleEndian);
+		int32 value;
+		if (!s.readInt32 (value) || value != stateID)
+			return kResultFalse;
+		if (!s.readInt32 (value) || value > stateVersion)
+			return kResultFalse; // from future build???
+		if (!s.readInt32 (value))
+			return kResultFalse;
+		for (auto index = 0; index < value; ++index)
+		{
+			int32 pId;
+			if (!s.readInt32 (pId))
+				return kResultFalse;
+			double plain;
+			if (!s.readDouble (plain))
+				return kResultFalse;
+			if (auto param = uiParameters.getParameter (pId))
+			{
+				auto norm = param->toNormalized (plain);
+				param->setNormalized (norm);
+			}
+		}
+		return kResultTrue;
+	}
+
+	tresult PLUGIN_API getState (IBStream* state) override
+	{
+		IBStreamer s (state, kLittleEndian);
+		s.writeInt32 (stateID);
+		s.writeInt32 (stateVersion);
+		s.writeInt32 (uiParameters.getParameterCount ());
+		for (auto index = 0; index < uiParameters.getParameterCount (); ++index)
+		{
+			auto param = uiParameters.getParameterByIndex (index);
+			auto plain = param->toPlain (param->getNormalized ());
+			s.writeInt32 (param->getInfo ().id);
+			s.writeDouble (plain);
+		}
+		return kResultTrue;
 	}
 
 	Vst::Parameter* getParameterObject (ParamID tag) override
@@ -153,6 +207,10 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 				forAllShaperViews ([&] (auto&& v) { v->setGuides (value > 0.5); });
 			});
 		}
+		if (auto param = getZoomParameter ())
+		{
+			param->addListener ([this] (auto&, auto) { setZoomFromParameter ();});
+		}
 	}
 
 	void sendDataSet ()
@@ -165,9 +223,54 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		}
 	}
 
+	Parameter* getZoomParameter () const
+	{
+		return static_cast<Parameter*> (
+		    uiParameters.getParameter (asIndex (CyanideUIParam::Zoom) + UIParamOffset));
+	}
+	
+	void setZoomFromParameter ()
+	{
+		if (auto param = getZoomParameter ())
+		{
+			auto zoomIndex = static_cast<size_t> (param->toPlain (param->getNormalized ()));
+			if (zoomIndex < zoomFactors.size ())
+			{
+				std::for_each (editors.begin (), editors.end (),
+				               [&] (auto& e) { e->setZoomFactor (zoomFactors[zoomIndex]); });
+			}
+		}
+	}
+
+	void onZoomChanged (VST3Editor* editor, double newZoom) override
+	{
+		// zoom was changed through the context menu. update our parameter accordingly
+		if (auto param = getZoomParameter ())
+		{
+			auto it = std::find (zoomFactors.begin (), zoomFactors.end (), newZoom);
+			if (it != zoomFactors.end ())
+			{
+				auto plain = std::distance (zoomFactors.begin (), it);
+				param->setNormalized (param->toNormalized (plain));
+			}
+		}
+	}
+
 	IPlugView* createView (FIDString name) override
 	{
-		return new VSTGUI::VST3Editor (this, "Cyanide", "Cyanide.uidesc");
+		auto editor = new VST3Editor (this, "Cyanide", "Cyanide.uidesc");
+		editor->setAllowedZoomFactors ({zoomFactors.begin (), zoomFactors.end ()});
+		editors.emplace_back (editor);
+		setZoomFromParameter ();
+		return editor;
+	}
+
+	void editorDestroyed (EditorView* view) override
+	{
+		auto editor = static_cast<VST3Editor*> (view);
+		auto it = std::find (editors.begin (), editors.end (), editor);
+		if (it != editors.end ())
+			editors.erase (it);
 	}
 
 	bool isPrivateParameter (const ParamID paramID) override { return paramID >= UIParamOffset; }
@@ -229,6 +332,7 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 	SplinePointDataSet dataSet;
 	std::vector<CPreview*> previewViews;
 	std::vector<ShaperView*> shaperViews;
+	std::vector<VST3Editor*> editors;
 };
 
 //------------------------------------------------------------------------

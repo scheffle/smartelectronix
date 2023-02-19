@@ -89,6 +89,7 @@
 			"PreType": "5",
 			"UI-Guides": "10001",
 			"UI-Reset": "10000",
+			"UI-Zoom": "10002",
 			"bypass": "0"
 		},
 		"custom": {
@@ -97,7 +98,8 @@
 				"Path": "/Users/scheffle/Source/smartelectronix/Cyanide2/Cyanide.uidesc"
 			},
 			"UIGridController": {
-				"Grids": "1x 1,5x 5,10x 10,12x 12,15x 15"
+				"Grids": "1x 1,5x 5,10x 10,12x 12,15x 15",
+				"Size": "5, 5"
 			},
 			"UIEditController": {
 				"EditViewScale": "1",
@@ -105,11 +107,11 @@
 				"EncodeBitmaps": "true",
 				"SplitViewSize_0_0": "0.852104664391353794350436601234832778573",
 				"SplitViewSize_0_1": "0.1251422070534698449684185561636695638299",
-				"SplitViewSize_1_0": "0.6253332977815699855739239865215495228767",
-				"SplitViewSize_1_1": "0.3701160765073947533920772912097163498402",
+				"SplitViewSize_1_0": "0.6257110352673492803532440120761748403311",
+				"SplitViewSize_1_1": "0.3697383390216154586127572656550910323858",
 				"SplitViewSize_2_0": "0.7819983484723369571156581514514982700348",
 				"SplitViewSize_2_1": "0.2138728323699422007031500925222644582391",
-				"TabSwitchValue": "6",
+				"TabSwitchValue": "0",
 				"Version": "1",
 				"ViewBackground": "3"
 			},
@@ -118,7 +120,7 @@
 			},
 			"UIAttributesController": {},
 			"UIViewCreatorDataSource": {
-				"SelectedRow": "16"
+				"SelectedRow": "9"
 			},
 			"UIBitmapsDataSource": {
 				"SelectedRow": "6"
@@ -127,7 +129,7 @@
 				"SelectedRow": "-1"
 			},
 			"UITagsDataSource": {
-				"SelectedRow": "8"
+				"SelectedRow": "10"
 			},
 			"UIFontsDataSource": {
 				"SelectedRow": "0"
@@ -730,6 +732,82 @@
 							"text-inset": "0, 0",
 							"text-rotation": "0",
 							"text-shadow-offset": "1, 1",
+							"transparent": "true",
+							"value-precision": "2",
+							"wants-focus": "false",
+							"wheel-inc-value": "0.1"
+						}
+					},
+					"COptionMenu": {
+						"attributes": {
+							"back-color": "~ BlackCColor",
+							"background-offset": "0, 0",
+							"class": "COptionMenu",
+							"control-tag": "UI-Zoom",
+							"default-value": "0",
+							"font": "value",
+							"font-antialias": "true",
+							"font-color": "~ BlackCColor",
+							"frame-color": "~ BlackCColor",
+							"frame-width": "1",
+							"max-value": "8",
+							"menu-check-style": "true",
+							"menu-popup-style": "true",
+							"min-value": "0",
+							"mouse-enabled": "true",
+							"opacity": "1",
+							"origin": "5, 334",
+							"round-rect-radius": "6",
+							"shadow-color": "~ RedCColor",
+							"size": "65, 10",
+							"style-3D-in": "false",
+							"style-3D-out": "false",
+							"style-no-draw": "false",
+							"style-no-frame": "false",
+							"style-no-text": "false",
+							"style-round-rect": "false",
+							"style-shadow-text": "false",
+							"text-alignment": "right",
+							"text-inset": "0, 0",
+							"text-rotation": "0",
+							"text-shadow-offset": "1, 1",
+							"transparent": "true",
+							"value-precision": "2",
+							"wants-focus": "true",
+							"wheel-inc-value": "0.1"
+						}
+					},
+					"CTextLabel": {
+						"attributes": {
+							"back-color": "~ BlackCColor",
+							"background-offset": "0, 0",
+							"class": "CTextLabel",
+							"default-value": "0.5",
+							"font": "value",
+							"font-antialias": "true",
+							"font-color": "~ BlackCColor",
+							"frame-color": "~ BlackCColor",
+							"frame-width": "1",
+							"max-value": "1",
+							"min-value": "0",
+							"mouse-enabled": "true",
+							"opacity": "1",
+							"origin": "5, 334",
+							"round-rect-radius": "6",
+							"shadow-color": "~ RedCColor",
+							"size": "45, 10",
+							"style-3D-in": "false",
+							"style-3D-out": "false",
+							"style-no-draw": "false",
+							"style-no-frame": "false",
+							"style-no-text": "false",
+							"style-round-rect": "false",
+							"style-shadow-text": "false",
+							"text-alignment": "left",
+							"text-inset": "3, 0",
+							"text-rotation": "0",
+							"text-shadow-offset": "1, 1",
+							"title": "UI Zoom:",
 							"transparent": "true",
 							"value-precision": "2",
 							"wants-focus": "false",
