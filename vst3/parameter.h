@@ -28,6 +28,8 @@ public:
 
 	Parameter (ParamID pid, const ParamDesc& desc, int32_t flags = Flags::kCanAutomate);
 
+	ParamValue getPlain () const { return toPlain (getNormalized ()); }
+
 	//-- overrides
 	bool setNormalized (ParamValue v) override;
 	void toString (ParamValue valueNormalized, String128 string) const override;

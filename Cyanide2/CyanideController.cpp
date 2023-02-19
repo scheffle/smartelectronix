@@ -200,8 +200,7 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 				}
 			});
 		}
-		if (auto param = static_cast<Parameter*> (
-		        uiParameters.getParameter (asIndex (CyanideUIParam::Guides) + UIParamOffset)))
+		if (auto param = getGuidesParameter ())
 		{
 			param->addListener ([&] (auto&, auto value) {
 				forAllShaperViews ([&] (auto&& v) { v->setGuides (value > 0.5); });
@@ -223,6 +222,12 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		}
 	}
 
+	Parameter* getGuidesParameter () const
+	{
+		return static_cast<Parameter*> (
+		    uiParameters.getParameter (asIndex (CyanideUIParam::Guides) + UIParamOffset));
+	}
+	
 	Parameter* getZoomParameter () const
 	{
 		return static_cast<Parameter*> (
@@ -289,6 +294,8 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 				view->setHandle (bitmap);
 			shaperViews.emplace_back (view);
 			view->registerViewListener (this);
+			if (auto param = getGuidesParameter ())
+				view->setGuides (param->getPlain ());
 			return view;
 		}
 		if (name == std::string_view ("Preview"))
