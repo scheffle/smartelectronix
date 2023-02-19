@@ -46,6 +46,8 @@ void CPreview::draw (CDrawContext* OSDC)
 	// draw background
 	CRect R (0, 0, width, width);
 
+	OSDC->setLineStyle (kLineSolid);
+	OSDC->setLineWidth (2.);
 	OSDC->setFrameColor (kBlackCColor);
 
 	// line in the middle
@@ -58,7 +60,7 @@ void CPreview::draw (CDrawContext* OSDC)
 	CCoord i;
 	for (i = 0; i < width - X_PAD; i++)
 	{
-		P2 (X_PAD / 2 + i, (long)((height / 2) - (float)(height - Y_PAD) * sinarray[i] * 0.5f));
+		P2 (X_PAD / 2 + i, ((height / 2) - (float)(height - Y_PAD) * sinarray[i] * 0.5f));
 		OSDC->drawLine (P1, P2);
 		P1 = P2;
 	}
@@ -66,6 +68,7 @@ void CPreview::draw (CDrawContext* OSDC)
 	OSDC->drawLine (P1, P2);
 
 	// shaped wave
+	OSDC->setLineWidth (1.);
 	OSDC->setFrameColor (kWhiteCColor);
 
 	// shape it, baby
@@ -76,7 +79,7 @@ void CPreview::draw (CDrawContext* OSDC)
 	auto intHeight = static_cast<int32_t> (height);
 	for (i = 0; i < width - X_PAD; i++)
 	{
-		P2 (X_PAD / 2 + i, (long)((intHeight >> 1) - (float)(height - Y_PAD) * tmparray[i] * 0.5f));
+		P2 (X_PAD / 2 + i, ((intHeight >> 1) - (float)(height - Y_PAD) * tmparray[i] * 0.5f));
 		OSDC->drawLine (P1, P2);
 		P1 = P2;
 	}
