@@ -812,10 +812,7 @@ struct CyanideAlgo
 
 	Shaper<FloatT>& getShaper () { return shaper; }
 
-private:
-	SMTG_ALWAYS_INLINE FloatT dB2lin (FloatT f) { return std::pow (10, (f / 20.)); }
-
-	SMTG_ALWAYS_INLINE FloatT gainMapScaled (FloatT mm)
+	SMTG_ALWAYS_INLINE static FloatT gainToDB (FloatT mm)
 	{
 		FloatT db;
 		mm = 100.f - mm * 100.f;
@@ -841,7 +838,15 @@ private:
 		}
 		else
 			db = -200.f;
+		return db;
+	}
 
+private:
+	SMTG_ALWAYS_INLINE static FloatT dB2lin (FloatT f) { return std::pow (10, (f / 20.)); }
+
+	SMTG_ALWAYS_INLINE static FloatT gainMapScaled (FloatT mm)
+	{
+		auto db = gainToDB (mm);
 		return dB2lin (db);
 	};
 	SMTG_ALWAYS_INLINE void amp (FloatT* input, FloatT* output, FloatT* noise, FloatT amount,

@@ -4,8 +4,8 @@
 #include "ShaperView.h"
 #include "vstgui/lib/iviewlistener.h"
 #include "vstgui/plugin-bindings/vst3editor.h"
-#include "public.sdk/source/vst/vsteditcontroller.h"
 #include "public.sdk/source/vst/utility/stringconvert.h"
+#include "public.sdk/source/vst/vsteditcontroller.h"
 #include "base/source/fstreamer.h"
 
 //------------------------------------------------------------------------
@@ -22,7 +22,7 @@ enum class CyanideUIParam
 	Reset,
 	Guides,
 	Zoom,
-	
+
 	Count,
 };
 
@@ -44,7 +44,6 @@ static constexpr std::array<VST3::ParamDesc, asIndex (CyanideUIParam::Count)>
         {u"Show Guides", 0., {VST3::StepCount {1}}},
         {u"Zoom", 0., {VST3::StepCount {zoomFactors.size () - 1}}, zoomFactorStrings.data ()},
     }};
-
 
 //------------------------------------------------------------------------
 struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewListenerAdapter
@@ -151,6 +150,20 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 			StringConvert::convert (str, outString);
 		};
 
+		auto norm2db = [] (const auto& param, auto norm) -> ParamValue {
+			return CyanideAlgoDouble::gainToDB (norm);
+		};
+
+		if (auto param =
+		        static_cast<Parameter*> (parameters.getParameter (asIndex (CyanideParam::PreGain))))
+		{
+			param->setCustomToPlainFunc (norm2db);
+		}
+		if (auto param = static_cast<Parameter*> (
+		        parameters.getParameter (asIndex (CyanideParam::PostGain))))
+		{
+			param->setCustomToPlainFunc (norm2db);
+		}
 		if (auto param =
 		        static_cast<Parameter*> (parameters.getParameter (asIndex (CyanideParam::DryWet))))
 		{
@@ -208,7 +221,7 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		}
 		if (auto param = getZoomParameter ())
 		{
-			param->addListener ([this] (auto&, auto) { setZoomFromParameter ();});
+			param->addListener ([this] (auto&, auto) { setZoomFromParameter (); });
 		}
 	}
 
@@ -227,13 +240,13 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		return static_cast<Parameter*> (
 		    uiParameters.getParameter (asIndex (CyanideUIParam::Guides) + UIParamOffset));
 	}
-	
+
 	Parameter* getZoomParameter () const
 	{
 		return static_cast<Parameter*> (
 		    uiParameters.getParameter (asIndex (CyanideUIParam::Zoom) + UIParamOffset));
 	}
-	
+
 	void setZoomFromParameter ()
 	{
 		if (auto param = getZoomParameter ())
