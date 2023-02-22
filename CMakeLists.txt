@@ -12,6 +12,7 @@ project(Smartelectronix VERSION 1.0.0)
 add_subdirectory(${vst3sdk_SOURCE_DIR} ${PROJECT_BINARY_DIR}/vst3sdk)
 smtg_enable_vst3_sdk()
 
+add_subdirectory(CrazyIvan)
 add_subdirectory(Cyanide2)
 add_subdirectory(H2O)
 add_subdirectory(Madshifta)
@@ -54,4 +55,5 @@ target_link_libraries(Bram-Smartelectronix PRIVATE
 	Madshifta
 	H2O
 	Cyanide
+	CrazyIvan
 )

@@ -15,6 +15,7 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "../Madshifta/MadshiftaCommon.h"
 #include "../H2O/H2OCommon.h"
 #include "../Cyanide2/CyanideCommon.h"
+#include "../CrazyIvan/CrazyIvanCommon.h"
 
 #include "public.sdk/source/main/pluginfactory_constexpr.h"
 
@@ -22,7 +23,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 
 //------------------------------------------------------------------------
-BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 10)
+BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 12)
 
 //------------------------------------------------------------------------
 DEF_CLASS  (SmartElectronix::SupaPhaserProcessorUID,
@@ -30,7 +31,7 @@ DEF_CLASS  (SmartElectronix::SupaPhaserProcessorUID,
 			kVstAudioEffectClass,
 			"SupaPhaser",
 			Vst::kDistributable,
-			Vst::PlugType::kFxReverb,
+			Vst::PlugType::kFxModulation,
 			"1.0.0",
 			kVstVersionString,
 			SmartElectronix::createSupaPhaserProcessor, nullptr)
@@ -51,7 +52,7 @@ DEF_CLASS  (SmartElectronix::SupaTriggerProcessorUID,
 			kVstAudioEffectClass,
 			"SupaTrigga",
 			Vst::kDistributable,
-			Vst::PlugType::kFxReverb,
+			Vst::PlugType::kFxTools,
 			"1.0.0",
 			kVstVersionString,
 			SmartElectronix::createSupaTriggerProcessor, nullptr)
@@ -72,7 +73,7 @@ DEF_CLASS  (SmartElectronix::MadshiftaProcessorUID,
 			kVstAudioEffectClass,
 			"Madshifta",
 			Vst::kDistributable,
-			Vst::PlugType::kFxReverb,
+			Vst::PlugType::kFxPitchShift,
 			"1.0.0",
 			kVstVersionString,
 			SmartElectronix::createMadshiftaProcessor, nullptr)
@@ -93,7 +94,7 @@ DEF_CLASS  (SmartElectronix::H2OProcessorUID,
 			kVstAudioEffectClass,
 			"H2O",
 			Vst::kDistributable,
-			Vst::PlugType::kFxReverb,
+			Vst::PlugType::kFxDynamics,
 			"1.0.0",
 			kVstVersionString,
 			SmartElectronix::createH2OProcessor, nullptr)
@@ -114,7 +115,7 @@ DEF_CLASS  (SmartElectronix::CyanideProcessorUID,
 			kVstAudioEffectClass,
 			"Cyanide2",
 			Vst::kDistributable,
-			Vst::PlugType::kFxReverb,
+			Vst::PlugType::kFxDistortion,
 			"1.0.0",
 			kVstVersionString,
 			SmartElectronix::createCyanideProcessor, nullptr)
@@ -128,6 +129,27 @@ DEF_CLASS  (SmartElectronix::CyanideControllerUID,
 			"1.0.0",
 			kVstVersionString,
 			SmartElectronix::createCyanideController, nullptr)
+
+//------------------------------------------------------------------------
+DEF_CLASS  (SmartElectronix::CrazyIvanProcessorUID,
+			PClassInfo::kManyInstances,
+			kVstAudioEffectClass,
+			"CrazyIvan",
+			Vst::kDistributable,
+			Vst::PlugType::kFx,
+			"1.0.0",
+			kVstVersionString,
+			SmartElectronix::createCrazyIvanProcessor, nullptr)
+
+DEF_CLASS  (SmartElectronix::CrazyIvanControllerUID,
+			PClassInfo::kManyInstances,
+			kVstComponentControllerClass,
+			"CrazyIvan",
+			Vst::kDistributable,
+			"",
+			"1.0.0",
+			kVstVersionString,
+			SmartElectronix::createCrazyIvanController, nullptr)
 
 //------------------------------------------------------------------------
 END_FACTORY
