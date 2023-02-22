@@ -133,7 +133,7 @@ struct SupaPhaserProcessor final : AudioEffect
 		typename Algo::StereoBuffer inputs;
 		typename Algo::StereoBuffer outputs;
 
-		if (parameter[SupaPhaserParam::Bypass] > 0.5)
+		if (parameter[SupaPhaserParam::Bypass] > 0.5 || data.inputs[0].silenceFlags & 0x3)
 		{
 			for (auto& p : parameter)
 				p.process ();
