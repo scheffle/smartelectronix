@@ -21,6 +21,12 @@ struct SupaTriggerProcessor final : AudioEffect
 		setControllerClass (SupaTriggerControllerUID);
 		for (auto index = 0u; index < parameter.size (); ++index)
 			parameter[index].setValue (supaTriggaParameterDescriptions[index].defaultNormalized);
+
+		processContextRequirements.needBarPositionMusic ()
+		    .needProjectTimeMusic ()
+		    .needTempo ()
+		    .needTimeSignature ()
+		    .needTransportState ();
 	}
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
