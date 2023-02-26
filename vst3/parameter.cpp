@@ -26,10 +26,14 @@ Parameter::Parameter (ParamID pid, const ParamDesc& desc, int32_t flags) : desc 
 	{
 		info.stepCount = stepCount->value;
 		setPrecision (0);
+		if (stepCount->unit)
+			UString (info.units, 128).assign (stepCount->unit);
 	}
 	else if (auto range = std::get_if<Range> (&desc.rangeOrStepCount))
 	{
 		setPrecision (range->precision);
+		if (range->unit)
+			UString (info.units, 128).assign (range->unit);
 	}
 	if (desc.stringList)
 		info.flags |= Flags::kIsList;

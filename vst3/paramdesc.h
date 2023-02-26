@@ -22,6 +22,7 @@ struct Range
 	double min {0.};
 	double max {1.};
 	uint32_t precision {1};
+	const char16_t* unit {nullptr};
 };
 
 //------------------------------------------------------------------------
@@ -29,6 +30,7 @@ struct StepCount
 {
 	uint32_t value {0};
 	uint32_t startValue {0};
+	const char16_t* unit {nullptr};
 };
 
 //------------------------------------------------------------------------

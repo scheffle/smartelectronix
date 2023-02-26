@@ -42,11 +42,11 @@ inline constexpr size_t asIndex (H2OParam param)
 
 static constexpr std::array<VST3::ParamDesc, asIndex (H2OParam::Count)>
     h2oParameterDescriptions = {{
-        {u"Input Gain", 0.5, {VST3::Range {0., 100., 1}}},
-        {u"Attack", 0.3, {VST3::Range {0., 100., 1}}},
-        {u"Release", 0.1, {VST3::Range {0., 100., 1}}},
-        {u"Amount", 0.6, {VST3::Range {0., 100., 1}}},
-        {u"Output Gain", 0.6, {VST3::Range {0., 100., 1}}},
+        {u"Input Gain", 0.5, {VST3::Range {0., 100., 1, u"dB"}}},
+        {u"Attack", 0.3, {VST3::Range {0., 100., 1, u"ms"}}},
+        {u"Release", 0.1, {VST3::Range {0., 100., 1, u"ms"}}},
+        {u"Amount", 0.6, {VST3::Range {0., 100., 1, u"%"}}},
+        {u"Output Gain", 0.6, {VST3::Range {0., 100., 1, u"dB"}}},
         {u"Saturate", 1., {VST3::StepCount {1}}, VST3::OnOffStrings.data ()},
         {u"Bypass", 0., {VST3::StepCount {1}}, VST3::OnOffStrings.data ()},
     }};

@@ -90,15 +90,15 @@ static const constexpr std::array<const char16_t*, 128> MidiNoteNameStrings = {
 //------------------------------------------------------------------------
 static constexpr std::array<VST3::ParamDesc, asIndex (MadshiftaParam::Count)>
     madshiftaParameterDescriptions = {{
-        {u"Tune", 0.5, {VST3::Range {Madshifta::TuneMin, Madshifta::TuneMax, 0}}},
-        {u"FineTune", 0.5, {VST3::Range {-100., 100., 0}}},
-        {u"DelayLen", 0., {VST3::Range {0., 100., 0}}},
-        {u"DelayFB", 0., {VST3::Range {0., 100., 0}}},
-        {u"Cutoff", 0.98, {VST3::Range {0., 100., 0}}},
-        {u"Reso", 0., {VST3::Range {0., 100., 0}}},
+        {u"Tune", 0.5, {VST3::Range {Madshifta::TuneMin, Madshifta::TuneMax, 0, u"semitones"}}},
+        {u"FineTune", 0.5, {VST3::Range {-100., 100., 0, u"cents"}}},
+        {u"DelayLen", 0., {VST3::Range {0., 100., 0, u"%"}}},
+        {u"DelayFB", 0., {VST3::Range {0., 100., 0, u"%"}}},
+        {u"Cutoff", 0.98, {VST3::Range {0., 100., 0, u"%"}}},
+        {u"Reso", 0., {VST3::Range {0., 100., 0, u"%"}}},
         {u"FltType", 0., {VST3::StepCount {1}}, FilterTypeStrings.data ()},
-        {u"OutVol", 1., {VST3::Range {0., 100., 0}}},
-        {u"DryWet", 1., {VST3::Range {0., 100., 0}}},
+        {u"OutVol", 1., {VST3::Range {0., 100., 0, u"%"}}},
+        {u"DryWet", 1., {VST3::Range {0., 100., 0, u"%"}}},
         {u"Root", 0.36, {VST3::StepCount {127}}, MidiNoteNameStrings.data ()},
         {u"MidiMode", 0., {VST3::StepCount {1}}, MidiModeStrings.data ()},
         {u"bypass", 0., {VST3::StepCount {1}}, VST3::OnOffStrings.data ()},

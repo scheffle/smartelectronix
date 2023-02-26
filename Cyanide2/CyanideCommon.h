@@ -51,10 +51,10 @@ static const constexpr std::array<const char16_t*, 2> OversampleStrings = {
 static constexpr std::array<VST3::ParamDesc, asIndex (CyanideParam::Count)>
     cyanideParameterDescriptions = {{
         {u"bypass", 0., {VST3::StepCount {1}}, VST3::OnOffStrings.data ()},
-        {u"PreGain", 0.8, {VST3::Range {0., 100., 0}}},
-        {u"PreFilter", 1., {VST3::Range {0., 100., 0}}},
-        {u"PostGain", 0.8, {VST3::Range {0., 100., 0}}},
-        {u"PostFilter", 1., {VST3::Range {0., 100., 0}}},
+        {u"PreGain", 0.8, {VST3::Range {0., 100., 0, u"dB"}}},
+        {u"PreFilter", 1., {VST3::Range {0., 100., 0, u"Hz"}}},
+        {u"PostGain", 0.8, {VST3::Range {0., 100., 0, u"dB"}}},
+        {u"PostFilter", 1., {VST3::Range {0., 100., 0, u"Hz"}}},
         {u"PreType", 0., {VST3::Range {-100., 100., 0}}},
         {u"PostType", 0., {VST3::Range {-100., 100., 0}}},
         {u"DryWet", 1., {VST3::Range {0., 100., 0}}},

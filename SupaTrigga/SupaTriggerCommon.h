@@ -45,13 +45,13 @@ inline constexpr size_t asIndex (SupaTriggerParam param)
 //------------------------------------------------------------------------
 static constexpr std::array<VST3::ParamDesc, asIndex (SupaTriggerParam::Count)>
     supaTriggaParameterDescriptions = {{
-        {u"granularity", 0., {VST3::Range {0., 100., 0}}},
-        {u"rearrange prob", 0., {VST3::Range {1., 100., 0}}},
-        {u"reverse prob", 0., {VST3::Range {0., 100., 0}}},
-        {u"slow prob", 0., {VST3::Range {0., 100., 0}}},
-        {u"slow-speed", 0., {VST3::Range {4.04, 0.04, 2}}},
-        {u"repeat prob", 0., {VST3::Range {0., 100., 0}}},
-        {u"silence prob", 0., {VST3::Range {0., 100., 0}}},
+        {u"granularity", 0., {VST3::Range {0., 100., 0, u"slices/measure"}}},
+        {u"rearrange prob", 0., {VST3::Range {1., 100., 0, u"%"}}},
+        {u"reverse prob", 0., {VST3::Range {0., 100., 0, u"%"}}},
+        {u"slow prob", 0., {VST3::Range {0., 100., 0, u"%"}}},
+        {u"slow-speed", 0., {VST3::Range {4.04, 0.04, 2, u"S"}}},
+        {u"repeat prob", 0., {VST3::Range {0., 100., 0, u"%"}}},
+        {u"silence prob", 0., {VST3::Range {0., 100., 0, u"%"}}},
         {u"instant reverse", 0., {VST3::StepCount {1}}, VST3::OnOffStrings.data ()},
         {u"instant slow", 0., {VST3::StepCount {1}}, VST3::OnOffStrings.data ()},
         {u"instant repeat", 0., {VST3::StepCount {1}}, VST3::OnOffStrings.data ()},
