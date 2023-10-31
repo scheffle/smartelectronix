@@ -29,10 +29,10 @@ enum class CyanideUIParam
 //------------------------------------------------------------------------
 inline constexpr ParamID asIndex (CyanideUIParam param) { return static_cast<ParamID> (param); }
 
-static const constexpr std::array<double, 9> zoomFactors = {1.,   1.25, 1.5,  1.75, 2.,
-                                                            2.25, 2.5,  2.75, 3.};
+static const constexpr std::array<double, 9> zoomFactors = {1.,	  1.25, 1.5,  1.75, 2.,
+															2.25, 2.5,	2.75, 3.};
 static const constexpr std::array<const char16_t*, 9> zoomFactorStrings = {
-    u"100 %", u"125 %", u"150 %", u"175 %", u"200 %", u"225 %", u"250 %", u"275 %", u"300 %"};
+	u"100 %", u"125 %", u"150 %", u"175 %", u"200 %", u"225 %", u"250 %", u"275 %", u"300 %"};
 
 //------------------------------------------------------------------------
 static constexpr std::array<vst3utils::param::description, asIndex (CyanideUIParam::enum_end)>
@@ -43,7 +43,9 @@ static constexpr std::array<vst3utils::param::description, asIndex (CyanideUIPar
 	}};
 
 //------------------------------------------------------------------------
-struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewListenerAdapter
+struct CyanideController final : EditControllerEx1,
+								 VST3EditorDelegate,
+								 ViewListenerAdapter
 {
 	using Parameter = vst3utils::parameter;
 
@@ -153,7 +155,7 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		};
 
 		if (auto param =
-		        static_cast<Parameter*> (parameters.getParameter (asIndex (CyanideParam::PreGain))))
+				static_cast<Parameter*> (parameters.getParameter (asIndex (CyanideParam::PreGain))))
 		{
 			param->set_custom_to_plain_func (norm2db);
 		}
@@ -236,13 +238,13 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 	Parameter* getGuidesParameter () const
 	{
 		return static_cast<Parameter*> (
-		    uiParameters.getParameter (asIndex (CyanideUIParam::Guides) + UIParamOffset));
+			uiParameters.getParameter (asIndex (CyanideUIParam::Guides) + UIParamOffset));
 	}
 
 	Parameter* getZoomParameter () const
 	{
 		return static_cast<Parameter*> (
-		    uiParameters.getParameter (asIndex (CyanideUIParam::Zoom) + UIParamOffset));
+			uiParameters.getParameter (asIndex (CyanideUIParam::Zoom) + UIParamOffset));
 	}
 
 	void setZoomFromParameter ()
@@ -253,7 +255,7 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 			if (zoomIndex < zoomFactors.size ())
 			{
 				std::for_each (editors.begin (), editors.end (),
-				               [&] (auto& e) { e->setZoomFactor (zoomFactors[zoomIndex]); });
+							   [&] (auto& e) { e->setZoomFactor (zoomFactors[zoomIndex]); });
 			}
 		}
 	}
@@ -292,7 +294,7 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 	bool isPrivateParameter (const ParamID paramID) override { return paramID >= UIParamOffset; }
 
 	CView* createCustomView (UTF8StringPtr name, const UIAttributes& attributes,
-	                         const IUIDescription* description, VST3Editor* editor) override
+							 const IUIDescription* description, VST3Editor* editor) override
 	{
 		if (name == std::string_view ("ShaperView"))
 		{
@@ -333,13 +335,13 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		view->unregisterViewListener (this);
 	}
 
-	template <typename Proc>
+	template<typename Proc>
 	void forAllShaperViews (Proc proc)
 	{
 		std::for_each (shaperViews.begin (), shaperViews.end (), proc);
 	}
 
-	template <typename Proc>
+	template<typename Proc>
 	void forAllPreviews (Proc proc)
 	{
 		std::for_each (previewViews.begin (), previewViews.end (), proc);
@@ -365,8 +367,8 @@ static constexpr int32 stateID = 'cyan';
 static constexpr int32 stateVersion = 1;
 
 //------------------------------------------------------------------------
-std::optional<std::pair<CyanideParameters, SplinePointDataSet>> loadCyanideState (
-    Steinberg::IBStream* stream)
+std::optional<std::pair<CyanideParameters, SplinePointDataSet>>
+	loadCyanideState (Steinberg::IBStream* stream)
 {
 	IBStreamer s (stream, kLittleEndian);
 	int32 id;
@@ -401,7 +403,7 @@ std::optional<std::pair<CyanideParameters, SplinePointDataSet>> loadCyanideState
 
 //------------------------------------------------------------------------
 bool saveCyanideState (const CyanideParameters& parameter, const SplinePointDataSet& data,
-                       Steinberg::IBStream* stream)
+					   Steinberg::IBStream* stream)
 {
 	IBStreamer s (stream, kLittleEndian);
 	s.writeInt32 (stateID);

@@ -60,7 +60,7 @@ struct SupaTriggerProcessor final : AudioEffect
 		return kResultOk;
 	}
 	tresult PLUGIN_API setBusArrangements (SpeakerArrangement* inputs, int32 numIns,
-	                                       SpeakerArrangement* outputs, int32 numOuts) override
+										   SpeakerArrangement* outputs, int32 numOuts) override
 	{
 		if (numIns != numOuts || numIns != 1)
 			return kResultFalse;
@@ -123,11 +123,11 @@ struct SupaTriggerProcessor final : AudioEffect
 		return kResultTrue;
 	}
 
-	template <SymbolicSampleSizes SampleSize, typename Algo>
+	template<SymbolicSampleSizes SampleSize, typename Algo>
 	void process (Algo* algo, Steinberg::Vst::ProcessData& data)
 	{
 		using SampleType =
-		    std::conditional_t<SampleSize == SymbolicSampleSizes::kSample32, float, double>;
+			std::conditional_t<SampleSize == SymbolicSampleSizes::kSample32, float, double>;
 		typename Algo::StereoBuffer inputs;
 		typename Algo::StereoBuffer outputs;
 
@@ -178,7 +178,7 @@ struct SupaTriggerProcessor final : AudioEffect
 		info.barsIsValid = (context->state & ProcessContext::kBarPositionValid) != 0;
 		info.timeSigIsValid = (context->state & ProcessContext::kTimeSigValid) != 0;
 		info.samplesToNextBarIsValid =
-		    (info.tempoIsValid && info.ppqPosIsValid) && (info.barsIsValid && info.timeSigIsValid);
+			(info.tempoIsValid && info.ppqPosIsValid) && (info.barsIsValid && info.timeSigIsValid);
 		info.cyclePosIsValid = (context->state & ProcessContext::kCycleValid) != 0;
 #if 0 // TODO: Not in ProcessContext directly
 		info.playbackChanged = (context->state & kVstTransportChanged) != 0;
@@ -231,7 +231,7 @@ struct SupaTriggerProcessor final : AudioEffect
 				distanceToNextBarPPQ = 0.0;
 			else
 				distanceToNextBarPPQ =
-				    info.barStartPos + (double)(info.timeSigNumerator) - info.ppqPos;
+					info.barStartPos + (double)(info.timeSigNumerator) - info.ppqPos;
 
 			// do this stuff because some hosts (Cubase) give kind of wacky barStartPos sometimes
 			while (distanceToNextBarPPQ < 0.0)
@@ -244,7 +244,7 @@ struct SupaTriggerProcessor final : AudioEffect
 			// info.numSamplesInBeat);
 
 			info.numSamplesToNextBar =
-			    (distanceToNextBarPPQ * context->sampleRate * 60.0) / context->tempo;
+				(distanceToNextBarPPQ * context->sampleRate * 60.0) / context->tempo;
 
 			if (info.numSamplesToNextBar < 0) // just protecting again against wacky values
 				info.numSamplesToNextBar = 0;

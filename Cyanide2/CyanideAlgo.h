@@ -6,14 +6,14 @@
 namespace SmartElectronix {
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 inline bool IS_DENORMAL (FloatT x)
 {
 	return std::abs (x) < 0.000001;
 }
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 struct XOverCoeffs
 {
 	FloatT aA1 {};
@@ -22,7 +22,7 @@ struct XOverCoeffs
 };
 
 //------------------------------------------------------------------------
-template <typename FloatT, size_t nPre>
+template<typename FloatT, size_t nPre>
 class ButterXOver
 {
 public:
@@ -85,9 +85,9 @@ public:
 			tmp = std::tan (Wd * 0.5);
 			tmp2 = 1.0 / (1.0 + tmp + tmp * tmp);
 
-			Pre[i].aA1 = (FloatT) ((-1.0 + tmp) / (1.0 + tmp));
-			Pre[i].aA2 = (FloatT) ((1 - tmp + tmp * tmp) * tmp2);
-			Pre[i].bA2 = (FloatT) ((2.0 * tmp * tmp - 2.0) * tmp2);
+			Pre[i].aA1 = (FloatT)((-1.0 + tmp) / (1.0 + tmp));
+			Pre[i].aA2 = (FloatT)((1 - tmp + tmp * tmp) * tmp2);
+			Pre[i].bA2 = (FloatT)((2.0 * tmp * tmp - 2.0) * tmp2);
 
 			PreFreq[i] = (FloatT)freq;
 
@@ -99,9 +99,9 @@ public:
 		tmp = std::tan (Wd * 0.5);
 		tmp2 = 1.0 + tmp + tmp * tmp;
 
-		Pre[i].aA1 = (FloatT) ((-1.0 + tmp) / (1.0 + tmp));
-		Pre[i].aA2 = (FloatT) ((1 - tmp + tmp * tmp) / tmp2);
-		Pre[i].bA2 = (FloatT) ((2.0 * tmp * tmp - 2.0) / tmp2);
+		Pre[i].aA1 = (FloatT)((-1.0 + tmp) / (1.0 + tmp));
+		Pre[i].aA2 = (FloatT)((1 - tmp + tmp * tmp) / tmp2);
+		Pre[i].bA2 = (FloatT)((2.0 * tmp * tmp - 2.0) / tmp2);
 
 		PreFreq[i] = (FloatT)freq;
 	}
@@ -181,7 +181,7 @@ private:
 	std::array<FloatT, nPre> PreFreq;
 };
 
-template <typename FloatT>
+template<typename FloatT>
 class Polyphase
 {
 public:
@@ -272,7 +272,7 @@ private:
 	FloatT lin_1[3];
 };
 
-template <typename FloatT>
+template<typename FloatT>
 struct KnoopVector
 {
 	uint32_t I;
@@ -280,9 +280,9 @@ struct KnoopVector
 };
 
 // Bezier
-template <typename FloatT>
+template<typename FloatT>
 inline SplinePoint<FloatT> RecursiveSpline (const SplinePoint<FloatT>* data, int32_t i, int32_t j,
-                                            FloatT t)
+											FloatT t)
 {
 	if (j == 1)
 	{
@@ -304,7 +304,7 @@ inline SplinePoint<FloatT> RecursiveSpline (const SplinePoint<FloatT>* data, int
 
 // B-Splines
 
-template <typename FloatT>
+template<typename FloatT>
 FloatT blend4 (int32_t i, FloatT u)
 {
 	FloatT tmp = u - (FloatT)i;
@@ -331,7 +331,7 @@ FloatT blend4 (int32_t i, FloatT u)
 	return 0.;
 }
 
-template <typename FloatT>
+template<typename FloatT>
 void getpoint (SplinePoint<FloatT>& P, SplinePoint<FloatT>* Control, int32_t n, FloatT u)
 {
 	FloatT tmp;
@@ -347,23 +347,23 @@ void getpoint (SplinePoint<FloatT>& P, SplinePoint<FloatT>* Control, int32_t n, 
 	}
 }
 
-template <typename FloatT>
+template<typename FloatT>
 void bspline (int32_t n, int32_t t, SplinePoint<FloatT>* control, SplinePoint<FloatT>* output,
-              int32_t num_output)
+			  int32_t num_output)
 {
 	/*********************************************************************
 
 	Parameters:
-	    n          - the number of control points minus 1
-	    t          - the degree of the polynomial plus 1
-	    control    - control SplinePoint array made up of SplinePoint stucture
-	    output     - array in which the calculate spline points are to be put
-	    num_output - how many points on the spline are to be calculated
+		n          - the number of control points minus 1
+		t          - the degree of the polynomial plus 1
+		control    - control SplinePoint array made up of SplinePoint stucture
+		output     - array in which the calculate spline points are to be put
+		num_output - how many points on the spline are to be calculated
 
 	Pre-conditions:
-	    n+2>t  (no curve results if n+2<=t)
-	    control array contains the number of points specified by n
-	    output array is the proper size to hold num_output SplinePoint structures
+		n+2>t  (no curve results if n+2<=t)
+		control array contains the number of points specified by n
+		output array is the proper size to hold num_output SplinePoint structures
 
 	**********************************************************************/
 	{
@@ -375,7 +375,7 @@ void bspline (int32_t n, int32_t t, SplinePoint<FloatT>* control, SplinePoint<Fl
 		compute_intervals (u, n, t);
 
 		FloatT increment =
-		    (FloatT) (n - t + 2) / (num_output - 1); // how much parameter goes up each time
+			(FloatT)(n - t + 2) / (num_output - 1); // how much parameter goes up each time
 		FloatT interval = 0;
 
 		for (output_index = 0; output_index < num_output - 1; output_index++)
@@ -395,7 +395,7 @@ void bspline (int32_t n, int32_t t, SplinePoint<FloatT>* control, SplinePoint<Fl
 	}
 }
 
-template <typename FloatT>
+template<typename FloatT>
 void compute_intervals (KnoopVector<FloatT>* u, int32_t n, int32_t t)
 {
 	for (int32_t j = 0; j <= n + t; j++)
@@ -421,7 +421,7 @@ void compute_intervals (KnoopVector<FloatT>* u, int32_t n, int32_t t)
 	}
 }
 
-template <typename FloatT>
+template<typename FloatT>
 FloatT blend1 (int32_t k, int32_t t, const KnoopVector<FloatT>* u, FloatT v)
 {
 	FloatT value;
@@ -451,17 +451,17 @@ FloatT blend1 (int32_t k, int32_t t, const KnoopVector<FloatT>* u, FloatT v)
 					value = (v - u[k].i) / (u[k + t - 1].i - u[k].i) * blend1 (k, t - 1, u, v);
 				else
 					value =
-					    (v - u[k].i) / (u[k + t - 1].i - u[k].i) * blend1 (k, t - 1, u, v) +
-					    (u[k + t].i - v) / (u[k + t].i - u[k + 1].i) * blend1 (k + 1, t - 1, u, v);
+						(v - u[k].i) / (u[k + t - 1].i - u[k].i) * blend1 (k, t - 1, u, v) +
+						(u[k + t].i - v) / (u[k + t].i - u[k + 1].i) * blend1 (k + 1, t - 1, u, v);
 			}
 		}
 	}
 	return value;
 }
 
-template <typename FloatT>
+template<typename FloatT>
 void compute_point (const KnoopVector<FloatT>* u, int32_t n, int32_t t, FloatT v,
-                    const SplinePoint<FloatT>* control, SplinePoint<FloatT>* output)
+					const SplinePoint<FloatT>* control, SplinePoint<FloatT>* output)
 {
 	FloatT temp;
 
@@ -481,7 +481,7 @@ void compute_point (const KnoopVector<FloatT>* u, int32_t n, int32_t t, FloatT v
 }
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 class Shaper
 {
 	static constexpr size_t extra_bits = 8;
@@ -658,12 +658,12 @@ private:
 	}
 
 	static FloatT GetBSplinePoint (FloatT wantedX, KnoopVector* u, int32_t numPoints,
-	                               SplinePointTempArray& p2)
+								   SplinePointTempArray& p2)
 	{
 		SplinePoint P;
 
 		FloatT minparam = 0.;
-		FloatT maxparam = (FloatT) (numPoints - degree + 1.);
+		FloatT maxparam = (FloatT)(numPoints - degree + 1.);
 		FloatT midparam = (minparam + maxparam) * 0.5;
 
 		FloatT error = 10.;
@@ -697,7 +697,7 @@ private:
 };
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 struct CyanideAlgo
 {
 	static constexpr size_t nPre = 1024;
@@ -707,7 +707,7 @@ struct CyanideAlgo
 	{
 		for (size_t i = 0; i < FRAME_SIZE; i++)
 			noise[i] =
-			    (FloatT) (((double)rand ()) / (RAND_MAX * 1048576.0)); // anti-denormalising noise
+				(FloatT)(((double)rand ()) / (RAND_MAX * 1048576.0)); // anti-denormalising noise
 	}
 	void setupProcess (FloatT sampleRate, uint32_t maxBlockSize)
 	{
@@ -730,8 +730,8 @@ struct CyanideAlgo
 		FloatT* out1 = outputs[0];
 		FloatT* out2 = outputs[1];
 
-		int32_t newf1 = (int32_t) (parameter[CyanideParam::PreFilter] * (nPre - 1.f));
-		int32_t newf2 = (int32_t) (parameter[CyanideParam::PostFilter] * (nPre - 1.f));
+		int32_t newf1 = (int32_t)(parameter[CyanideParam::PreFilter] * (nPre - 1.f));
+		int32_t newf2 = (int32_t)(parameter[CyanideParam::PostFilter] * (nPre - 1.f));
 		FloatT PreGain = gainMapScaled (parameter[CyanideParam::PreGain]);
 		FloatT PostGain = gainMapScaled (parameter[CyanideParam::PostGain]);
 		FloatT m1 = std::sin (parameter[CyanideParam::DryWet] * 3.141592f * 0.5f);
@@ -850,7 +850,7 @@ private:
 		return dB2lin (db);
 	};
 	SMTG_ALWAYS_INLINE void amp (FloatT* input, FloatT* output, FloatT* noise, FloatT amount,
-	                             int32_t nSamp) const
+								 int32_t nSamp) const
 	{
 		int32_t i;
 		for (i = 0; i < nSamp / 4; i++)
@@ -872,7 +872,7 @@ private:
 	}
 
 	SMTG_ALWAYS_INLINE void mix (FloatT* output, FloatT* in1, FloatT* in2, FloatT a1, FloatT a2,
-	                             int32_t nSamp) const
+								 int32_t nSamp) const
 	{
 		int32_t i;
 		for (i = 0; i < nSamp / 4; i++)

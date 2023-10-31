@@ -17,18 +17,18 @@ struct FFXTimeInfo
 	double samplePos; // current location in samples
 	double sampleRate;
 
-	bool tempoIsValid; // kVstTempoValid
-	double tempo; // in beats/minute
-	double tempoBPS; // in beats/second
+	bool tempoIsValid;		 // kVstTempoValid
+	double tempo;			 // in beats/minute
+	double tempoBPS;		 // in beats/second
 	double numSamplesInBeat; // number of samples in 1 beat
 
 	bool ppqPosIsValid; // kVstPpqPosValid
-	double ppqPos; // 1 ppq = 1 MIDI beat (primary note division value)
+	double ppqPos;		// 1 ppq = 1 MIDI beat (primary note division value)
 
-	bool barsIsValid; // kVstBarsValid
+	bool barsIsValid;	// kVstBarsValid
 	double barStartPos; // last bar start position, in ppq, relative to ppqPos
 
-	bool timeSigIsValid; // kVstTimeSigValid
+	bool timeSigIsValid;	  // kVstTimeSigValid
 	int32_t timeSigNumerator; // time signature
 	int32_t timeSigDenominator;
 
@@ -37,15 +37,15 @@ struct FFXTimeInfo
 
 	bool cyclePosIsValid; // kVstCyclePosValid
 	double cycleStartPos; // in terms of ppq
-	double cycleEndPos; // in terms of ppq
+	double cycleEndPos;	  // in terms of ppq
 
-	bool playbackChanged; // kVstTransportChanged
+	bool playbackChanged;	 // kVstTransportChanged
 	bool playbackIsOccuring; // kVstTransportPlaying
-	bool cycleIsActive; // kVstTransportCycleActive
+	bool cycleIsActive;		 // kVstTransportCycleActive
 };
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 struct SupaTriggerAlgo
 {
 	SupaTriggerAlgo (SupaTriggerParameters& parameters) : parameters (parameters)
@@ -53,8 +53,7 @@ struct SupaTriggerAlgo
 		std::fill (leftBuffer.begin (), leftBuffer.end (), 0.);
 		std::fill (rightBuffer.begin (), rightBuffer.end (), 0.);
 		randomize ();
-		    srand( (unsigned)time( NULL ) );
-
+		srand ((unsigned)time (NULL));
 	}
 
 	void setupProcess (FloatT sampleRate, uint32_t maxBlockSize) { this->sampleRate = sampleRate; }
@@ -70,7 +69,7 @@ struct SupaTriggerAlgo
 		// if not playing, or if no timeinfo, return
 
 		if (!(timeInfo.isValid && timeInfo.playbackIsOccuring && timeInfo.tempoIsValid &&
-		      timeInfo.timeSigIsValid && timeInfo.samplesToNextBarIsValid))
+			  timeInfo.timeSigIsValid && timeInfo.samplesToNextBarIsValid))
 		{
 			positionInMeasure = 0xffffffff;
 
@@ -88,15 +87,15 @@ struct SupaTriggerAlgo
 			return;
 
 		double samplesInMeasureDouble =
-		    std::ceil (timeInfo.numSamplesInBeat * timeInfo.timeSigNumerator /
-		               (timeInfo.timeSigDenominator / 4.0));
+			std::ceil (timeInfo.numSamplesInBeat * timeInfo.timeSigNumerator /
+					   (timeInfo.timeSigDenominator / 4.0));
 		uint32_t samplesInMeasure = (uint32_t)samplesInMeasureDouble;
 
 		// if someone hit 'play' or 'stop' recalc...
 		if (timeInfo.playbackChanged)
 		{
 			positionInMeasure =
-			    (uint32_t)std::floor (samplesInMeasureDouble - timeInfo.numSamplesToNextBar);
+				(uint32_t)std::floor (samplesInMeasureDouble - timeInfo.numSamplesToNextBar);
 
 			if (positionInMeasure >= samplesInMeasure)
 				positionInMeasure = samplesInMeasure - 1;
@@ -104,13 +103,13 @@ struct SupaTriggerAlgo
 
 		// some variables we need
 		uint32_t granularityTmp =
-		    (uint32_t) (parameters[SupaTriggerParam::Granularity] * (BITSLIDES + 0.5f));
+			(uint32_t)(parameters[SupaTriggerParam::Granularity] * (BITSLIDES + 0.5f));
 		uint32_t granularityMaskTmp = 0xffffffff << (BITSLIDES - granularityTmp);
 		uint32_t numSamplesToNextBar = (uint32_t)ceil (timeInfo.numSamplesToNextBar);
 
 		FloatT speedDiff = (FloatT)std::exp (
-		    std::log (0.01) /
-		    (((1.f - parameters[SupaTriggerParam::Speed]) + 0.01f) * sampleRate * 4.f));
+			std::log (0.01) /
+			(((1.f - parameters[SupaTriggerParam::Speed]) + 0.01f) * sampleRate * 4.f));
 
 		for (uint32_t i = 0; i < (uint32_t)numSamples; i++)
 		{
@@ -122,13 +121,13 @@ struct SupaTriggerAlgo
 			rightBuffer[positionInMeasure] = in2[i];
 
 			uint32_t sliceIndex =
-			    ((positionInMeasure * MAXSLIDES) / samplesInMeasure) & granularityMask;
+				((positionInMeasure * MAXSLIDES) / samplesInMeasure) & granularityMask;
 
 			if (instantRepeat && sliceIndex != 0)
 				sequencer[sliceIndex].offset =
-				    (sequencer[(sliceIndex - 1) & granularityMaskTmp].offset +
-				     (sliceIndex - ((sliceIndex - 1) & granularityMaskTmp))) &
-				    granularityMask;
+					(sequencer[(sliceIndex - 1) & granularityMaskTmp].offset +
+					 (sliceIndex - ((sliceIndex - 1) & granularityMaskTmp))) &
+					granularityMask;
 
 			uint32_t displacement = sequencer[sliceIndex].offset & granularityMask;
 
@@ -136,12 +135,12 @@ struct SupaTriggerAlgo
 			{
 				// calculate the slice index with the new mask
 				uint32_t sliceIndexTmp =
-				    (((positionInMeasure)*MAXSLIDES) / samplesInMeasure) & granularityMaskTmp;
+					(((positionInMeasure)*MAXSLIDES) / samplesInMeasure) & granularityMaskTmp;
 
 				// on a new slice!
 				if ((granularityTmp < granularity && sliceIndex == 0) ||
-				    (granularityTmp > granularity && sliceIndexTmp == 0) ||
-				    (sliceIndex == 0 && sliceIndexTmp == 0))
+					(granularityTmp > granularity && sliceIndexTmp == 0) ||
+					(sliceIndex == 0 && sliceIndexTmp == 0))
 				{
 					granularityMask = granularityMaskTmp;
 					granularity = granularityTmp;
@@ -164,9 +163,9 @@ struct SupaTriggerAlgo
 			// gain calculation!
 			{
 				uint32_t sliceIndexFar =
-				    ((((positionInMeasure + FADETIME) % samplesInMeasure) * MAXSLIDES) /
-				     samplesInMeasure) &
-				    granularityMask;
+					((((positionInMeasure + FADETIME) % samplesInMeasure) * MAXSLIDES) /
+					 samplesInMeasure) &
+					granularityMask;
 				uint32_t displacementFar = sequencer[sliceIndexFar].offset & granularityMask;
 				bool reverseFar = sequencer[sliceIndexFar].reverse;
 
@@ -176,15 +175,15 @@ struct SupaTriggerAlgo
 					targetGain = 0.f;
 
 				if (displacementFar != displacement ||
-				    positionInMeasure + FADETIME > samplesInMeasure ||
-				    reverseFar != sequencer[sliceIndex].reverse)
+					positionInMeasure + FADETIME > samplesInMeasure ||
+					reverseFar != sequencer[sliceIndex].reverse)
 					targetGain = 0.f;
 
 				gain = fadeCoeff * gain + (1.f - fadeCoeff) * targetGain;
 			}
 
 			if ((sequencer[sliceIndex].reverse || instantReverse) &&
-			    displacement != 0) // we can't reverse a slice that is NOW
+				displacement != 0) // we can't reverse a slice that is NOW
 			{
 				if (!(sequencer[sliceIndex].stop || instantSlow))
 				{
@@ -236,7 +235,7 @@ struct SupaTriggerAlgo
 				{
 					uint32_t difference = (displacement * samplesInMeasure) / MAXSLIDES;
 					uint32_t bufferIndex =
-					    positionInMeasure > difference ? positionInMeasure - difference : 0;
+						positionInMeasure > difference ? positionInMeasure - difference : 0;
 
 					outputs[0][i] = leftBuffer[bufferIndex] * gain;
 					outputs[1][i] = rightBuffer[bufferIndex] * gain;
@@ -251,7 +250,7 @@ struct SupaTriggerAlgo
 						// uint32_t sliceStart = (positionInMeasure / sliceSize) * sliceSize;
 
 						position = (FloatT)((positionInMeasure) -
-						                   (displacement * samplesInMeasure) / MAXSLIDES);
+											(displacement * samplesInMeasure) / MAXSLIDES);
 						speed = 1.f / speedDiff;
 						first = false;
 					}
@@ -318,7 +317,7 @@ private:
 	void randomize ()
 	{
 		uint32_t granularityTmp =
-		    (uint32_t) (parameters[SupaTriggerParam::Granularity] * (BITSLIDES + 0.5f));
+			(uint32_t)(parameters[SupaTriggerParam::Granularity] * (BITSLIDES + 0.5f));
 		uint32_t granularityMaskTmp = 0xffffffff << (BITSLIDES - granularityTmp);
 
 		for (uint32_t i = 0; i < MAXSLIDES; i++)
@@ -329,8 +328,8 @@ private:
 				{
 					if (i != 0)
 						sequencer[i].offset = (sequencer[(i - 1) & granularityMaskTmp].offset +
-						                       (i - ((i - 1) & granularityMaskTmp))) &
-						                      granularityMask;
+											   (i - ((i - 1) & granularityMaskTmp))) &
+											  granularityMask;
 					else
 						sequencer[i].offset = 0;
 				}
@@ -343,7 +342,7 @@ private:
 			}
 
 			if ((rand () % 100) < parameters[SupaTriggerParam::ProbReverse] * 100.f &&
-			    sequencer[i].offset > 0)
+				sequencer[i].offset > 0)
 				sequencer[i].reverse = true;
 			else
 				sequencer[i].reverse = false;

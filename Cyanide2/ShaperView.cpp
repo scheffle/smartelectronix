@@ -104,7 +104,7 @@ void ShaperView::onMouseCancelEvent (VSTGUI::MouseCancelEvent& event)
 bool ShaperView::onLButtonDown (SplinePoint point)
 {
 	/*if(point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1)
-	    return false;*/
+		return false;*/
 
 	double x = point.x;
 	double y = point.y;
@@ -116,7 +116,7 @@ bool ShaperView::onLButtonDown (SplinePoint point)
 	for (int32_t i = 0; i < dataSet.numPoints; i++)
 	{
 		dist = (x - dataSet.points[i].x) * (x - dataSet.points[i].x) +
-		       (y - dataSet.points[i].y) * (y - dataSet.points[i].y);
+			   (y - dataSet.points[i].y) * (y - dataSet.points[i].y);
 		if (dist < DISTANCE)
 		{
 			selectedIndex = i;
@@ -158,10 +158,10 @@ bool ShaperView::onRButtonDown (SplinePoint point)
 	double dist;
 
 	for (int32_t i = 1; i < dataSet.numPoints - 1;
-	     i++) // we don't want to remove the endpoints, now do we?
+		 i++) // we don't want to remove the endpoints, now do we?
 	{
 		dist = (x - dataSet.points[i].x) * (x - dataSet.points[i].x) +
-		       (y - dataSet.points[i].y) * (y - dataSet.points[i].y);
+			   (y - dataSet.points[i].y) * (y - dataSet.points[i].y);
 		if (dist < DISTANCE)
 		{
 			selectedIndex = i;
@@ -234,7 +234,7 @@ bool ShaperView::onMouseMove (SplinePoint point)
 		else
 		{
 			if ((x > dataSet.points[selectedIndex - 1].x) &&
-			    (x < dataSet.points[selectedIndex + 1].x))
+				(x < dataSet.points[selectedIndex + 1].x))
 			{
 				dataSet.points[selectedIndex].x = x;
 				if ((y > 0) && (y < 1))
@@ -258,10 +258,10 @@ bool ShaperView::onMouseMove (SplinePoint point)
 				// and it saves us a LOT of headaches!!!
 				if (x >= dataSet.points[selectedIndex + 1].x)
 					dataSet.points[selectedIndex].x =
-					    dataSet.points[selectedIndex + 1].x - 0.00001f;
+						dataSet.points[selectedIndex + 1].x - 0.00001f;
 				else
 					dataSet.points[selectedIndex].x =
-					    dataSet.points[selectedIndex - 1].x + 0.00001f;
+						dataSet.points[selectedIndex - 1].x + 0.00001f;
 
 				if ((y > 0) && (y < 1))
 					dataSet.points[selectedIndex].y = point.y;
@@ -313,8 +313,8 @@ void ShaperView::draw (CDrawContext* OSDC)
 	// handles & guides...
 	CCoord x, y;
 
-	CCoord dx = (CCoord) (hHandle->getWidth () * 0.5);
-	CCoord dy = (CCoord) (hHandle->getHeight () * 0.5);
+	CCoord dx = (CCoord)(hHandle->getWidth () * 0.5);
+	CCoord dy = (CCoord)(hHandle->getHeight () * 0.5);
 
 	OSDC->setLineStyle (kLineSolid);
 	OSDC->setLineWidth (1.);
@@ -380,7 +380,7 @@ void ShaperView::DrawSpline (CDrawContext* OSDC)
 void ShaperView::DrawBSpline (CDrawContext* OSDC)
 {
 	bspline (dataSet.numPoints - 1, SplinePointDataSet::degree, dataSet.points.data (), lines,
-	         N_LINES);
+			 N_LINES);
 
 	CPoint P1, P2;
 

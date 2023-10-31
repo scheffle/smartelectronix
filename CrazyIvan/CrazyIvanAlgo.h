@@ -9,7 +9,7 @@
 namespace SmartElectronix {
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 struct COnePoleLP
 {
 	SMTG_ALWAYS_INLINE FloatT GetVal (FloatT in)
@@ -33,7 +33,7 @@ private:
 };
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 struct CMovingDelay
 {
 	CMovingDelay () { suspend (); }
@@ -68,7 +68,7 @@ private:
 };
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 class CTriOsc
 {
 public:
@@ -120,13 +120,13 @@ private:
 };
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 struct CFlanger
 {
 	void setSampleRate (FloatT sr) { T.setSampleRate (sr); }
 
 	SMTG_ALWAYS_INLINE void SetParams (FloatT inFreq, FloatT inFeed, FloatT inDry, FloatT inDist,
-	                                   FloatT inMindelay, FloatT inMaxdelay)
+									   FloatT inMindelay, FloatT inMaxdelay)
 	{
 		T.SetParams (inMindelay, inMaxdelay);
 
@@ -168,13 +168,13 @@ struct CFlanger
 
 private:
 	FloatT f {0.85}, freq {0.5}, dry {0.5}, dist {1.}, maxdelay {100.}, mindelay {0.}, out {0.},
-	    tmp2 {2.};
+		tmp2 {2.};
 	CMovingDelay<FloatT> D;
 	CTriOsc<FloatT> T;
 };
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 struct EnvFollower
 {
 	EnvFollower () { SetParams (50., 50.); }
@@ -212,7 +212,7 @@ private:
 };
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 struct CrazyIvanAlgo
 {
 	using COnePoleLP = COnePoleLP<FloatT>;
@@ -267,9 +267,9 @@ struct CrazyIvanAlgo
 
 			S.SetParams (x1, x2);
 			F.SetParams (parameters[CrazyIvanParam::Freq2], parameters[CrazyIvanParam::Feed2],
-			             parameters[CrazyIvanParam::Drywet], parameters[CrazyIvanParam::Dist],
-			             parameters[CrazyIvanParam::Mindelay],
-			             parameters[CrazyIvanParam::Maxdelay]);
+						 parameters[CrazyIvanParam::Drywet], parameters[CrazyIvanParam::Dist],
+						 parameters[CrazyIvanParam::Mindelay],
+						 parameters[CrazyIvanParam::Maxdelay]);
 
 			E.SetParams (parameters[CrazyIvanParam::Attack], parameters[CrazyIvanParam::Release]);
 
@@ -298,9 +298,9 @@ struct CrazyIvanAlgo
 				bitout = in1[i];
 
 			ivan_output = F.GetVal (Delay.GetVal (
-			    LP.GetVal (parameters[CrazyIvanParam::Feed1] * ivan_output + tmp4 * bitout),
-			    S.GetVal (TriToSine (S2.GetVal (parameters[CrazyIvanParam::Vibfreq])) *
-			              parameters[CrazyIvanParam::Dvibfreq])));
+				LP.GetVal (parameters[CrazyIvanParam::Feed1] * ivan_output + tmp4 * bitout),
+				S.GetVal (TriToSine (S2.GetVal (parameters[CrazyIvanParam::Vibfreq])) *
+						  parameters[CrazyIvanParam::Dvibfreq])));
 
 			FloatT env_out = E.GetVal (ivan_output);
 
@@ -338,7 +338,7 @@ private:
 	};
 
 	SMTG_ALWAYS_INLINE FloatT process1 (FloatT in, short mask, bool b_xor, bool b_and,
-	                                    bool power) const
+										bool power) const
 	{
 		bool sign = in < 0.;
 

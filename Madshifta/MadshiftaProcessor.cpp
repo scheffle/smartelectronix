@@ -55,7 +55,7 @@ struct MadshiftaProcessor final : AudioEffect
 		return kResultOk;
 	}
 	tresult PLUGIN_API setBusArrangements (SpeakerArrangement* inputs, int32 numIns,
-	                                       SpeakerArrangement* outputs, int32 numOuts) override
+										   SpeakerArrangement* outputs, int32 numOuts) override
 	{
 		if (numIns != numOuts || numIns != 1)
 			return kResultFalse;
@@ -137,11 +137,11 @@ struct MadshiftaProcessor final : AudioEffect
 		return kResultTrue;
 	}
 
-	template <SymbolicSampleSizes SampleSize, typename Algo>
+	template<SymbolicSampleSizes SampleSize, typename Algo>
 	void process (Algo* algo, Steinberg::Vst::ProcessData& data)
 	{
 		using SampleType =
-		    std::conditional_t<SampleSize == SymbolicSampleSizes::kSample32, float, double>;
+			std::conditional_t<SampleSize == SymbolicSampleSizes::kSample32, float, double>;
 		typename Algo::Buffer inputs;
 		typename Algo::Buffer outputs;
 
@@ -197,7 +197,7 @@ struct MadshiftaProcessor final : AudioEffect
 					}
 				}
 			}
-			
+
 			ProcessDataSlicer slicer (8);
 			slicer.process<SampleSize> (data, [&] (ProcessData& data) {
 				for (auto& p : parameter)

@@ -15,13 +15,13 @@ namespace SmartElectronix {
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-template <class... Ts>
+template<class... Ts>
 struct overloaded : Ts...
 {
-	using Ts::operator ()...;
+	using Ts::operator()...;
 };
-template <class... Ts>
-overloaded (Ts...)->overloaded<Ts...>;
+template<class... Ts>
+overloaded (Ts...) -> overloaded<Ts...>;
 
 //------------------------------------------------------------------------
 struct H2OProcessor final : AudioEffect
@@ -64,7 +64,7 @@ struct H2OProcessor final : AudioEffect
 		return kResultOk;
 	}
 	tresult PLUGIN_API setBusArrangements (SpeakerArrangement* inputs, int32 numIns,
-	                                       SpeakerArrangement* outputs, int32 numOuts) override
+										   SpeakerArrangement* outputs, int32 numOuts) override
 	{
 		if (numIns != numOuts || numIns != 1)
 			return kResultFalse;
@@ -96,43 +96,44 @@ struct H2OProcessor final : AudioEffect
 	void setParameter (ParamID param, ParamValue value)
 	{
 		std::visit (
-		    [&] (auto&& a) {
-			    switch (static_cast<H2OParam> (param))
-			    {
-				    case H2OParam::PreAmp:
-				    {
-					    a.setPreamp (value);
-					    break;
-				    }
-				    case H2OParam::Attack:
-				    {
-					    a.setAttack (value);
-					    break;
-				    }
-				    case H2OParam::Release:
-				    {
-					    a.setRelease (value);
-					    break;
-				    }
-				    case H2OParam::Amount:
-				    {
-					    a.setAmount (value);
-					    break;
-				    }
-				    case H2OParam::PostAmp:
-				    {
-					    a.setPostamp (value);
-					    break;
-				    }
-				    case H2OParam::Saturate:
-				    {
-					    a.setSaturate (value);
-					    break;
-				    }
-				    default: break;
-			    }
-		    },
-		    algo);
+			[&] (auto&& a) {
+				switch (static_cast<H2OParam> (param))
+				{
+					case H2OParam::PreAmp:
+					{
+						a.setPreamp (value);
+						break;
+					}
+					case H2OParam::Attack:
+					{
+						a.setAttack (value);
+						break;
+					}
+					case H2OParam::Release:
+					{
+						a.setRelease (value);
+						break;
+					}
+					case H2OParam::Amount:
+					{
+						a.setAmount (value);
+						break;
+					}
+					case H2OParam::PostAmp:
+					{
+						a.setPostamp (value);
+						break;
+					}
+					case H2OParam::Saturate:
+					{
+						a.setSaturate (value);
+						break;
+					}
+					default:
+						break;
+				}
+			},
+			algo);
 		parameter[param] = value;
 	}
 
@@ -161,20 +162,20 @@ struct H2OProcessor final : AudioEffect
 			return kResultTrue;
 
 		std::visit (
-		    overloaded {
-		        [&] (H2OAlgoFloat& a) { process<SymbolicSampleSizes::kSample32> (&a, data); },
-		        [&] (H2OAlgoDouble& a) { process<SymbolicSampleSizes::kSample64> (&a, data); },
-		    },
-		    algo);
+			overloaded {
+				[&] (H2OAlgoFloat& a) { process<SymbolicSampleSizes::kSample32> (&a, data); },
+				[&] (H2OAlgoDouble& a) { process<SymbolicSampleSizes::kSample64> (&a, data); },
+			},
+			algo);
 
 		return kResultTrue;
 	}
 
-	template <SymbolicSampleSizes SampleSize, typename Algo>
+	template<SymbolicSampleSizes SampleSize, typename Algo>
 	void process (Algo* algo, Steinberg::Vst::ProcessData& data)
 	{
 		using SampleType =
-		    std::conditional_t<SampleSize == SymbolicSampleSizes::kSample32, float, double>;
+			std::conditional_t<SampleSize == SymbolicSampleSizes::kSample32, float, double>;
 		typename Algo::StereoBuffer inputs;
 		typename Algo::StereoBuffer outputs;
 

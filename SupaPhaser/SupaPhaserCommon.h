@@ -70,7 +70,7 @@ static const constexpr std::array<const char16_t*, 2> ExtendStrings = {u"small",
 
 //------------------------------------------------------------------------
 static const constexpr std::array<const char16_t*, 4> InvertStrings = {
-    u"wet 0 / feed 0", u"wet 0 / feed 1", u"wet 1 / feed 0", u"wet 1 / feed 1"};
+	u"wet 0 / feed 0", u"wet 0 / feed 1", u"wet 1 / feed 0", u"wet 1 / feed 1"};
 
 using vst3utils::param::linear_functions;
 using vst3utils::param::list_description;
@@ -107,14 +107,14 @@ struct Invert
 	bool wet {false};
 };
 static constexpr std::array<Invert, 4> InvertArray = {
-    {{false, false}, {true, false}, {false, true}, {true, true}}};
+	{{false, false}, {true, false}, {false, true}, {true, true}}};
 
 // nice scaling function. Maps [0..1] to [0..max] in a bad way.
 // bad, like in good :) It's SLOW but great, use wisely.
-template <typename FloatT>
+template<typename FloatT>
 inline FloatT ScaleFreq (FloatT in, FloatT param, FloatT max)
 {
-	return (FloatT) ((std::exp (in * param) - 1.) / (std::exp (param) - 1.) * max);
+	return (FloatT)((std::exp (in * param) - 1.) / (std::exp (param) - 1.) * max);
 }
 
 std::optional<SupaPhaserParameters> loadSupaPhaserState (Steinberg::IBStream* stream);

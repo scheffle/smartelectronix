@@ -18,7 +18,9 @@ using namespace Steinberg::Vst;
 using namespace VSTGUI;
 
 //------------------------------------------------------------------------
-struct H2OController final : EditControllerEx1, VST3EditorDelegate, ViewListenerAdapter
+struct H2OController final : EditControllerEx1,
+							 VST3EditorDelegate,
+							 ViewListenerAdapter
 {
 	using Parameter = vst3utils::parameter;
 
@@ -83,7 +85,7 @@ struct H2OController final : EditControllerEx1, VST3EditorDelegate, ViewListener
 	}
 
 	CView* verifyView (CView* view, const UIAttributes& attributes,
-	                   const IUIDescription* description, VST3Editor* editor) override
+					   const IUIDescription* description, VST3Editor* editor) override
 	{
 		if (auto customViewName = attributes.getAttributeValue (UIDescription::kCustomViewName))
 		{

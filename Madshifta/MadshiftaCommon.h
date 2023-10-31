@@ -33,13 +33,13 @@ struct Madshifta
 
 	static int32_t rootKeyScaled (double value)
 	{
-		return ((int32_t)std::round (((value) * (double) (NumMidi - (TuneMax - TuneMin)))) -
-		        TuneMin);
+		return ((int32_t)std::round (((value) * (double)(NumMidi - (TuneMax - TuneMin)))) -
+				TuneMin);
 	}
 
 	static int32_t tuneScaled (double value)
 	{
-		return (int32_t)std::round (((value) * (double) (TuneMax - TuneMin)) + (double)TuneMin);
+		return (int32_t)std::round (((value) * (double)(TuneMax - TuneMin)) + (double)TuneMin);
 	}
 
 	static int32_t fineTuneScaled (double value) { return (int32_t)(((value)*200.0) - 100.0); }
@@ -77,18 +77,18 @@ static const constexpr std::array<const char16_t*, 2> FilterTypeStrings = {u"low
 
 //------------------------------------------------------------------------
 static const constexpr std::array<const char16_t*, 128> MidiNoteNameStrings = {
-    u"C-1", u"C#-1", u"D-1", u"D#-1", u"E-1", u"F-1", u"F#-1", u"G-1", u"G#-1", u"A-1", u"A#-1",
-    u"B-1", u"C 0",  u"C#0", u"D 0",  u"D#0", u"E 0", u"F 0",  u"F#0", u"G 0",  u"G#0", u"A 0",
-    u"A#0", u"B 0",  u"C 1", u"C#1",  u"D 1", u"D#1", u"E 1",  u"F 1", u"F#1",  u"G 1", u"G#1",
-    u"A 1", u"A#1",  u"B 1", u"C 2",  u"C#2", u"D 2", u"D#2",  u"E 2", u"F 2",  u"F#2", u"G 2",
-    u"G#2", u"A 2",  u"A#2", u"B 2",  u"C 3", u"C#3", u"D 3",  u"D#3", u"E 3",  u"F 3", u"F#3",
-    u"G 3", u"G#3",  u"A 3", u"A#3",  u"B 3", u"C 4", u"C#4",  u"D 4", u"D#4",  u"E 4", u"F 4",
-    u"F#4", u"G 4",  u"G#4", u"A 4",  u"A#4", u"B 4", u"C 5",  u"C#5", u"D 5",  u"D#5", u"E 5",
-    u"F 5", u"F#5",  u"G 5", u"G#5",  u"A 5", u"A#5", u"B 5",  u"C 6", u"C#6",  u"D 6", u"D#6",
-    u"E 6", u"F 6",  u"F#6", u"G 6",  u"G#6", u"A 6", u"A#6",  u"B 6", u"C 7",  u"C#7", u"D 7",
-    u"D#7", u"E 7",  u"F 7", u"F#7",  u"G 7", u"G#7", u"A 7",  u"A#7", u"B 7",  u"C 8", u"C#8",
-    u"D 8", u"D#8",  u"E 8", u"F 8",  u"F#8", u"G 8", u"G#8",  u"A 8", u"A#8",  u"B 8", u"C 9",
-    u"C#9", u"D 9",  u"D#9", u"E 9",  u"F 9", u"F#9", u"G 9"};
+	u"C-1", u"C#-1", u"D-1", u"D#-1", u"E-1", u"F-1", u"F#-1", u"G-1", u"G#-1", u"A-1", u"A#-1",
+	u"B-1", u"C 0",	 u"C#0", u"D 0",  u"D#0", u"E 0", u"F 0",  u"F#0", u"G 0",	u"G#0", u"A 0",
+	u"A#0", u"B 0",	 u"C 1", u"C#1",  u"D 1", u"D#1", u"E 1",  u"F 1", u"F#1",	u"G 1", u"G#1",
+	u"A 1", u"A#1",	 u"B 1", u"C 2",  u"C#2", u"D 2", u"D#2",  u"E 2", u"F 2",	u"F#2", u"G 2",
+	u"G#2", u"A 2",	 u"A#2", u"B 2",  u"C 3", u"C#3", u"D 3",  u"D#3", u"E 3",	u"F 3", u"F#3",
+	u"G 3", u"G#3",	 u"A 3", u"A#3",  u"B 3", u"C 4", u"C#4",  u"D 4", u"D#4",	u"E 4", u"F 4",
+	u"F#4", u"G 4",	 u"G#4", u"A 4",  u"A#4", u"B 4", u"C 5",  u"C#5", u"D 5",	u"D#5", u"E 5",
+	u"F 5", u"F#5",	 u"G 5", u"G#5",  u"A 5", u"A#5", u"B 5",  u"C 6", u"C#6",	u"D 6", u"D#6",
+	u"E 6", u"F 6",	 u"F#6", u"G 6",  u"G#6", u"A 6", u"A#6",  u"B 6", u"C 7",	u"C#7", u"D 7",
+	u"D#7", u"E 7",	 u"F 7", u"F#7",  u"G 7", u"G#7", u"A 7",  u"A#7", u"B 7",	u"C 8", u"C#8",
+	u"D 8", u"D#8",	 u"E 8", u"F 8",  u"F#8", u"G 8", u"G#8",  u"A 8", u"A#8",	u"B 8", u"C 9",
+	u"C#9", u"D 9",	 u"D#9", u"E 9",  u"F 9", u"F#9", u"G 9"};
 
 using vst3utils::param::linear_functions;
 using vst3utils::param::list_description;

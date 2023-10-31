@@ -26,131 +26,58 @@ using namespace Steinberg::Vst;
 BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 12)
 
 //------------------------------------------------------------------------
-DEF_CLASS  (SmartElectronix::SupaPhaserProcessorUID,
-			PClassInfo::kManyInstances,
-			kVstAudioEffectClass,
-			"SupaPhaser",
-			Vst::kDistributable,
-			Vst::PlugType::kFxModulation,
-			"1.0.0",
-			kVstVersionString,
-			SmartElectronix::createSupaPhaserProcessor, nullptr)
+DEF_CLASS (SmartElectronix::SupaPhaserProcessorUID, PClassInfo::kManyInstances,
+		   kVstAudioEffectClass, "SupaPhaser", Vst::kDistributable, Vst::PlugType::kFxModulation,
+		   "1.0.0", kVstVersionString, SmartElectronix::createSupaPhaserProcessor, nullptr)
 
-DEF_CLASS  (SmartElectronix::SupaPhaserControllerUID,
-			PClassInfo::kManyInstances,
-			kVstComponentControllerClass,
-			"SupaPhaser",
-			Vst::kDistributable,
-			"",
-			"1.0.0",
-			kVstVersionString,
-			SmartElectronix::createSupaPhaserController, nullptr)
+DEF_CLASS (SmartElectronix::SupaPhaserControllerUID, PClassInfo::kManyInstances,
+		   kVstComponentControllerClass, "SupaPhaser", Vst::kDistributable, "", "1.0.0",
+		   kVstVersionString, SmartElectronix::createSupaPhaserController, nullptr)
 
 //------------------------------------------------------------------------
-DEF_CLASS  (SmartElectronix::SupaTriggerProcessorUID,
-			PClassInfo::kManyInstances,
-			kVstAudioEffectClass,
-			"SupaTrigga",
-			Vst::kDistributable,
-			Vst::PlugType::kFxTools,
-			"1.0.0",
-			kVstVersionString,
-			SmartElectronix::createSupaTriggerProcessor, nullptr)
+DEF_CLASS (SmartElectronix::SupaTriggerProcessorUID, PClassInfo::kManyInstances,
+		   kVstAudioEffectClass, "SupaTrigga", Vst::kDistributable, Vst::PlugType::kFxTools,
+		   "1.0.0", kVstVersionString, SmartElectronix::createSupaTriggerProcessor, nullptr)
 
-DEF_CLASS  (SmartElectronix::SupaTriggerControllerUID,
-			PClassInfo::kManyInstances,
-			kVstComponentControllerClass,
-			"SupaTrigga",
-			Vst::kDistributable,
-			"",
-			"1.0.0",
-			kVstVersionString,
-			SmartElectronix::createSupaTriggerController, nullptr)
+DEF_CLASS (SmartElectronix::SupaTriggerControllerUID, PClassInfo::kManyInstances,
+		   kVstComponentControllerClass, "SupaTrigga", Vst::kDistributable, "", "1.0.0",
+		   kVstVersionString, SmartElectronix::createSupaTriggerController, nullptr)
 
 //------------------------------------------------------------------------
-DEF_CLASS  (SmartElectronix::MadshiftaProcessorUID,
-			PClassInfo::kManyInstances,
-			kVstAudioEffectClass,
-			"Madshifta",
-			Vst::kDistributable,
-			Vst::PlugType::kFxPitchShift,
-			"1.0.0",
-			kVstVersionString,
-			SmartElectronix::createMadshiftaProcessor, nullptr)
+DEF_CLASS (SmartElectronix::MadshiftaProcessorUID, PClassInfo::kManyInstances, kVstAudioEffectClass,
+		   "Madshifta", Vst::kDistributable, Vst::PlugType::kFxPitchShift, "1.0.0",
+		   kVstVersionString, SmartElectronix::createMadshiftaProcessor, nullptr)
 
-DEF_CLASS  (SmartElectronix::MadshiftaControllerUID,
-			PClassInfo::kManyInstances,
-			kVstComponentControllerClass,
-			"Madshifta",
-			Vst::kDistributable,
-			"",
-			"1.0.0",
-			kVstVersionString,
-			SmartElectronix::createMadshiftaController, nullptr)
+DEF_CLASS (SmartElectronix::MadshiftaControllerUID, PClassInfo::kManyInstances,
+		   kVstComponentControllerClass, "Madshifta", Vst::kDistributable, "", "1.0.0",
+		   kVstVersionString, SmartElectronix::createMadshiftaController, nullptr)
 
 //------------------------------------------------------------------------
-DEF_CLASS  (SmartElectronix::H2OProcessorUID,
-			PClassInfo::kManyInstances,
-			kVstAudioEffectClass,
-			"H2O",
-			Vst::kDistributable,
-			Vst::PlugType::kFxDynamics,
-			"1.0.0",
-			kVstVersionString,
-			SmartElectronix::createH2OProcessor, nullptr)
+DEF_CLASS (SmartElectronix::H2OProcessorUID, PClassInfo::kManyInstances, kVstAudioEffectClass,
+		   "H2O", Vst::kDistributable, Vst::PlugType::kFxDynamics, "1.0.0", kVstVersionString,
+		   SmartElectronix::createH2OProcessor, nullptr)
 
-DEF_CLASS  (SmartElectronix::H2OControllerUID,
-			PClassInfo::kManyInstances,
-			kVstComponentControllerClass,
-			"H2O",
-			Vst::kDistributable,
-			"",
-			"1.0.0",
-			kVstVersionString,
-			SmartElectronix::createH2OController, nullptr)
+DEF_CLASS (SmartElectronix::H2OControllerUID, PClassInfo::kManyInstances,
+		   kVstComponentControllerClass, "H2O", Vst::kDistributable, "", "1.0.0", kVstVersionString,
+		   SmartElectronix::createH2OController, nullptr)
 
 //------------------------------------------------------------------------
-DEF_CLASS  (SmartElectronix::CyanideProcessorUID,
-			PClassInfo::kManyInstances,
-			kVstAudioEffectClass,
-			"Cyanide2",
-			Vst::kDistributable,
-			Vst::PlugType::kFxDistortion,
-			"1.0.0",
-			kVstVersionString,
-			SmartElectronix::createCyanideProcessor, nullptr)
+DEF_CLASS (SmartElectronix::CyanideProcessorUID, PClassInfo::kManyInstances, kVstAudioEffectClass,
+		   "Cyanide2", Vst::kDistributable, Vst::PlugType::kFxDistortion, "1.0.0",
+		   kVstVersionString, SmartElectronix::createCyanideProcessor, nullptr)
 
-DEF_CLASS  (SmartElectronix::CyanideControllerUID,
-			PClassInfo::kManyInstances,
-			kVstComponentControllerClass,
-			"Cyanide2",
-			Vst::kDistributable,
-			"",
-			"1.0.0",
-			kVstVersionString,
-			SmartElectronix::createCyanideController, nullptr)
+DEF_CLASS (SmartElectronix::CyanideControllerUID, PClassInfo::kManyInstances,
+		   kVstComponentControllerClass, "Cyanide2", Vst::kDistributable, "", "1.0.0",
+		   kVstVersionString, SmartElectronix::createCyanideController, nullptr)
 
 //------------------------------------------------------------------------
-DEF_CLASS  (SmartElectronix::CrazyIvanProcessorUID,
-			PClassInfo::kManyInstances,
-			kVstAudioEffectClass,
-			"CrazyIvan",
-			Vst::kDistributable,
-			Vst::PlugType::kFx,
-			"1.0.0",
-			kVstVersionString,
-			SmartElectronix::createCrazyIvanProcessor, nullptr)
+DEF_CLASS (SmartElectronix::CrazyIvanProcessorUID, PClassInfo::kManyInstances, kVstAudioEffectClass,
+		   "CrazyIvan", Vst::kDistributable, Vst::PlugType::kFx, "1.0.0", kVstVersionString,
+		   SmartElectronix::createCrazyIvanProcessor, nullptr)
 
-DEF_CLASS  (SmartElectronix::CrazyIvanControllerUID,
-			PClassInfo::kManyInstances,
-			kVstComponentControllerClass,
-			"CrazyIvan",
-			Vst::kDistributable,
-			"",
-			"1.0.0",
-			kVstVersionString,
-			SmartElectronix::createCrazyIvanController, nullptr)
+DEF_CLASS (SmartElectronix::CrazyIvanControllerUID, PClassInfo::kManyInstances,
+		   kVstComponentControllerClass, "CrazyIvan", Vst::kDistributable, "", "1.0.0",
+		   kVstVersionString, SmartElectronix::createCrazyIvanController, nullptr)
 
 //------------------------------------------------------------------------
 END_FACTORY
-

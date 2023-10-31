@@ -30,7 +30,7 @@ struct MultiStateButtonCreator : ViewCreatorAdapter
 	IdStringPtr getBaseViewName () const override;
 	UTF8StringPtr getDisplayName () const override;
 	CView* create (const UIAttributes& attributes,
-	               const IUIDescription* description) const override;
+				   const IUIDescription* description) const override;
 };
 
 //------------------------------------------------------------------------

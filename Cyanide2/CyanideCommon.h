@@ -45,13 +45,10 @@ enum class CyanideParam
 using CyanideParameters = vst3utils::enum_array<vst3utils::smooth_value<double>, CyanideParam>;
 
 //------------------------------------------------------------------------
-inline constexpr size_t asIndex (CyanideParam param)
-{
-	return static_cast<size_t> (param);
-}
+inline constexpr size_t asIndex (CyanideParam param) { return static_cast<size_t> (param); }
 
 static const constexpr std::array<const char16_t*, 2> OversampleStrings = {
-    u"No oversampling", u"16 times oversampling"};
+	u"No oversampling", u"16 times oversampling"};
 
 using vst3utils::param::linear_functions;
 using vst3utils::param::list_description;
@@ -73,7 +70,7 @@ static constexpr std::array<vst3utils::param::description, CyanideParameters::co
 	}};
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 struct SplinePoint
 {
 	FloatT x;
@@ -101,10 +98,10 @@ struct SplinePointDataSet
 	}
 };
 
-std::optional<std::pair<CyanideParameters, SplinePointDataSet>> loadCyanideState (
-    Steinberg::IBStream* stream);
+std::optional<std::pair<CyanideParameters, SplinePointDataSet>>
+	loadCyanideState (Steinberg::IBStream* stream);
 bool saveCyanideState (const CyanideParameters& parameter, const SplinePointDataSet& data,
-                       Steinberg::IBStream* stream);
+					   Steinberg::IBStream* stream);
 
 std::optional<SplinePointDataSet> dataSetFromMessage (Steinberg::Vst::IMessage& message);
 bool fillMessageWithDataSet (Steinberg::Vst::IMessage& message, const SplinePointDataSet& data);

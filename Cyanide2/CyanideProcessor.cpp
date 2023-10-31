@@ -60,7 +60,7 @@ struct CyanideProcessor final : AudioEffect
 		return kResultOk;
 	}
 	tresult PLUGIN_API setBusArrangements (SpeakerArrangement* inputs, int32 numIns,
-	                                       SpeakerArrangement* outputs, int32 numOuts) override
+										   SpeakerArrangement* outputs, int32 numOuts) override
 	{
 		if (numIns != numOuts || numIns != 1)
 			return kResultFalse;
@@ -147,26 +147,24 @@ struct CyanideProcessor final : AudioEffect
 
 		if (floatAlgo)
 		{
-			transferDataFloat.accessTransferObject_rt ([&] (auto& data) {
-				std::swap (floatAlgo->getShaper ().getData (), data);
-			});
+			transferDataFloat.accessTransferObject_rt (
+				[&] (auto& data) { std::swap (floatAlgo->getShaper ().getData (), data); });
 			process<SymbolicSampleSizes::kSample32> (floatAlgo.get (), data);
 		}
 		else if (doubleAlgo)
 		{
-			transferDataDouble.accessTransferObject_rt ([&] (auto& data) {
-				std::swap (doubleAlgo->getShaper ().getData (), data);
-			});
+			transferDataDouble.accessTransferObject_rt (
+				[&] (auto& data) { std::swap (doubleAlgo->getShaper ().getData (), data); });
 			process<SymbolicSampleSizes::kSample64> (doubleAlgo.get (), data);
 		}
 		return kResultTrue;
 	}
 
-	template <SymbolicSampleSizes SampleSize, typename Algo>
+	template<SymbolicSampleSizes SampleSize, typename Algo>
 	void process (Algo* algo, Steinberg::Vst::ProcessData& data)
 	{
 		using SampleType =
-		    std::conditional_t<SampleSize == SymbolicSampleSizes::kSample32, float, double>;
+			std::conditional_t<SampleSize == SymbolicSampleSizes::kSample32, float, double>;
 		typename Algo::StereoBuffer inputs;
 		typename Algo::StereoBuffer outputs;
 

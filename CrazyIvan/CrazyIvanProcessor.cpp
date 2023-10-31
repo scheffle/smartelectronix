@@ -53,7 +53,7 @@ struct CrazyIvanProcessor final : AudioEffect
 		return kResultOk;
 	}
 	tresult PLUGIN_API setBusArrangements (SpeakerArrangement* inputs, int32 numIns,
-	                                       SpeakerArrangement* outputs, int32 numOuts) override
+										   SpeakerArrangement* outputs, int32 numOuts) override
 	{
 		if (numIns != numOuts || numIns != 1)
 			return kResultFalse;
@@ -145,7 +145,8 @@ struct CrazyIvanProcessor final : AudioEffect
 					doRandomize = true;
 				break;
 			}
-			default: break;
+			default:
+				break;
 		}
 		parameter[pid] = value;
 	}
@@ -180,7 +181,7 @@ struct CrazyIvanProcessor final : AudioEffect
 	}
 
 	void setParameter (CrazyIvanParam param, double value,
-	                   IParameterChanges* outputParameterChanges)
+					   IParameterChanges* outputParameterChanges)
 	{
 		setParameter (asIndex (param), value);
 		if (outputParameterChanges)
@@ -244,11 +245,11 @@ struct CrazyIvanProcessor final : AudioEffect
 		return kResultTrue;
 	}
 
-	template <SymbolicSampleSizes SampleSize, typename Algo>
+	template<SymbolicSampleSizes SampleSize, typename Algo>
 	void process (Algo* algo, Steinberg::Vst::ProcessData& data)
 	{
 		using SampleType =
-		    std::conditional_t<SampleSize == SymbolicSampleSizes::kSample32, float, double>;
+			std::conditional_t<SampleSize == SymbolicSampleSizes::kSample32, float, double>;
 		typename Algo::StereoBuffer inputs;
 		typename Algo::StereoBuffer outputs;
 

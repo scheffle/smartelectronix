@@ -13,14 +13,10 @@
 namespace VSTGUI {
 
 //------------------------------------------------------------------------
-MultiStateButton::MultiStateButton (const CRect& size) : CControl (size, nullptr, -1, nullptr)
-{
-}
+MultiStateButton::MultiStateButton (const CRect& size) : CControl (size, nullptr, -1, nullptr) {}
 
 //------------------------------------------------------------------------
-MultiStateButton::~MultiStateButton ()
-{
-}
+MultiStateButton::~MultiStateButton () {}
 
 //------------------------------------------------------------------------
 void MultiStateButton::draw (CDrawContext* pContext)
@@ -30,7 +26,7 @@ void MultiStateButton::draw (CDrawContext* pContext)
 		if (auto mfb = dynamic_cast<CMultiFrameBitmap*> (bitmap))
 		{
 			mfb->drawFrame (pContext, mfb->normalizedValueToFrameIndex (getValueNormalized ()),
-			                getViewSize ().getTopLeft ());
+							getViewSize ().getTopLeft ());
 		}
 	}
 	setDirty (false);
@@ -63,32 +59,20 @@ void MultiStateButton::onMouseDownEvent (MouseDownEvent& event)
 }
 
 //------------------------------------------------------------------------
-MultiStateButtonCreator::MultiStateButtonCreator ()
-{
-	UIViewFactory::registerViewCreator (*this);
-}
+MultiStateButtonCreator::MultiStateButtonCreator () { UIViewFactory::registerViewCreator (*this); }
 
 //------------------------------------------------------------------------
-IdStringPtr MultiStateButtonCreator::getViewName () const
-{
-	return "CMultiStateButton";
-}
+IdStringPtr MultiStateButtonCreator::getViewName () const { return "CMultiStateButton"; }
 
 //------------------------------------------------------------------------
-IdStringPtr MultiStateButtonCreator::getBaseViewName () const
-{
-	return UIViewCreator::kCControl;
-}
+IdStringPtr MultiStateButtonCreator::getBaseViewName () const { return UIViewCreator::kCControl; }
 
 //------------------------------------------------------------------------
-UTF8StringPtr MultiStateButtonCreator::getDisplayName () const
-{
-	return "Multi State Button";
-}
+UTF8StringPtr MultiStateButtonCreator::getDisplayName () const { return "Multi State Button"; }
 
 //------------------------------------------------------------------------
 CView* MultiStateButtonCreator::create (const UIAttributes& attributes,
-                                        const IUIDescription* description) const
+										const IUIDescription* description) const
 {
 	return new MultiStateButton ({});
 }

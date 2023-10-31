@@ -16,6 +16,7 @@ public:
 	void draw (VSTGUI::CDrawContext* pDC) override;
 
 	void dataSetChanged (const SplinePointDataSet& dataSet);
+
 private:
 	static constexpr auto X_PAD = 8;
 	static constexpr auto Y_PAD = 8;

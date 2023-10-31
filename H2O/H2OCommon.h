@@ -65,5 +65,3 @@ bool saveH2OState (const H2OParameters& parameter, Steinberg::IBStream* stream);
 
 //------------------------------------------------------------------------
 } // SmartElectronix
-
-

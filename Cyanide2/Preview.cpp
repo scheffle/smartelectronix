@@ -7,9 +7,7 @@ namespace SmartElectronix {
 using namespace VSTGUI;
 
 //------------------------------------------------------------------------
-CPreview::CPreview () : CView ({0, 0, 0, 0})
-{
-}
+CPreview::CPreview () : CView ({0, 0, 0, 0}) {}
 
 //------------------------------------------------------------------------
 void CPreview::setViewSize (const CRect& rect, bool invalid)
@@ -93,7 +91,7 @@ void CPreview::draw (CDrawContext* OSDC)
 //------------------------------------------------------------------------
 void CPreview::fillsine ()
 {
-	auto width = getWidth();
+	auto width = getWidth ();
 	for (long i = 0; i < width - X_PAD; i++)
 		sinarray[i] = (float)std::sin ((float)i * 2.0 * 3.1415 / (float)(width - X_PAD));
 }

@@ -5,7 +5,7 @@
 //------------------------------------------------------------------------
 namespace SmartElectronix {
 
-template <typename FloatT>
+template<typename FloatT>
 struct H2OAlgo
 {
 
@@ -19,7 +19,7 @@ struct H2OAlgo
 	void process (StereoBuffer inputs, StereoBuffer outputs, size_t numSamples)
 	{
 		updateLUT ();
-	
+
 		FloatT* in1 = inputs[0];
 		FloatT* in2 = inputs[1];
 		FloatT* out1 = outputs[0];

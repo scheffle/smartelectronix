@@ -22,7 +22,7 @@ static DECLARE_UID (CrazyIvanControllerUID, 0x21F5E6E9, 0x52BA4D1D, 0xB1215DAD, 
 using Steinberg::Vst::ParamID;
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 SMTG_ALWAYS_INLINE FloatT sq (FloatT x)
 {
 	return x * x * x;

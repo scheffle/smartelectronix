@@ -7,7 +7,7 @@
 namespace SmartElectronix {
 
 //------------------------------------------------------------------------
-template <typename FloatT, size_t kNumChannels = 2>
+template<typename FloatT, size_t kNumChannels = 2>
 struct MadshiftaAlgo : Madshifta
 {
 	MadshiftaAlgo (MadshiftaParameters& parameters) : parameters (parameters)
@@ -18,8 +18,8 @@ struct MadshiftaAlgo : Madshifta
 
 		// initialize the crossfading buffer with a raised cosine
 		for (auto i = 0u; i < nBuffer; i++)
-			fade[i] = 0.5f + 0.5f * std::cos ((((FloatT)i / (FloatT) (nBuffer - 1)) - 0.5f) * 2.0f *
-			                                  3.141592f);
+			fade[i] = 0.5f + 0.5f * std::cos ((((FloatT)i / (FloatT)(nBuffer - 1)) - 0.5f) * 2.0f *
+											  3.141592f);
 	}
 
 	void setupProcess (FloatT sampleRate, uint32_t maxBlockSize)
@@ -37,7 +37,7 @@ struct MadshiftaAlgo : Madshifta
 		notecount++;
 		if (notecount == 1)
 			oldtune = parameters[MadshiftaParam::Tune];
-		auto s = (FloatT) (pitch - root) / (FloatT) (TuneMax - TuneMin) + 0.5f;
+		auto s = (FloatT)(pitch - root) / (FloatT)(TuneMax - TuneMin) + 0.5f;
 		parameters[MadshiftaParam::Tune].set (s);
 	}
 
@@ -87,13 +87,13 @@ private:
 		semitones = tuneScaled (parameters[MadshiftaParam::Tune]);
 		auto f = powerof2 (semitones / 12.0);
 		dp = (uint32_t)std::round (((0.5 - parameters[MadshiftaParam::Fine]) * (f * 0.25) + f) *
-		                           (FloatT) (1 << 12));
+								   (FloatT)(1 << 12));
 		dp = dp - (1 << 12);
 		// calculate delay len
 		// logarithmic scale for this control:
 		auto value =
-		    std::round (-500.0 * std::log10 ((1.0 - parameters[MadshiftaParam::DelayLen]) + 0.01)) /
-		    2000.0;
+			std::round (-500.0 * std::log10 ((1.0 - parameters[MadshiftaParam::DelayLen]) + 0.01)) /
+			2000.0;
 		// lower boundary:
 		if (value < 0.0001f)
 			value = 0.0001f;
@@ -162,7 +162,7 @@ private:
 
 			// store input value in buffer + feedback of delay buffer at delay_out
 			buffer[ch][inp] =
-			    i[ch] + parameters[MadshiftaParam::DelayFB] * delay[ch][delay_out] + p4;
+				i[ch] + parameters[MadshiftaParam::DelayFB] * delay[ch][delay_out] + p4;
 
 			// apply the fading to smooth things
 			a = buffer[ch][(inp - ul1) & (nBuffer - 1)] * fade[ul1 & (nBuffer - 1)];
@@ -170,8 +170,8 @@ private:
 
 			// apply filter & denormal fix
 			last[ch] = DoFilter (a + b, parameters[MadshiftaParam::Cutoff],
-			                     parameters[MadshiftaParam::Resonance], ch) +
-			           p4;
+								 parameters[MadshiftaParam::Resonance], ch) +
+					   p4;
 
 			a = parameters[MadshiftaParam::DryWet] * last[ch];
 
@@ -211,9 +211,9 @@ private:
 	uint32_t p2 {}; // output pointers
 	uint32_t delay_in {};
 	uint32_t delay_out {}; // delay buffer pointers
-	uint32_t inp {}; // input pointer for the shift-buffer
-	uint32_t dp {}; // pointer increment
-	uint32_t nSize {10u}; // determine size of fade buffer
+	uint32_t inp {};	   // input pointer for the shift-buffer
+	uint32_t dp {};		   // pointer increment
+	uint32_t nSize {10u};  // determine size of fade buffer
 	uint32_t nBuffer {1u << nSize};
 	uint32_t displace {};
 	uint32_t nDelay {};

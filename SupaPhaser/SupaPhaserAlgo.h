@@ -19,17 +19,17 @@ not, see <https://www.gnu.org/licenses/>. */
 namespace SmartElectronix {
 
 //------------------------------------------------------------------------
-template <typename FloatT>
+template<typename FloatT>
 class WavetableFPOsc
 {
 public:
 	WavetableFPOsc () { CreateFracTable (); }
 	void reset () { phase = 0; }
 	void setRate (FloatT samplerate) { fmagic = (bufferSize / samplerate) * 0x1000; }
-	void setFreq (FloatT freq) { tmp = (uint32_t) (freq * fmagic); }
+	void setFreq (FloatT freq) { tmp = (uint32_t)(freq * fmagic); }
 	void setStereo (uint32_t otherphase, FloatT stereo)
 	{
-		phase = otherphase + (uint32_t) (bufferSize * 0x1000 * stereo * 0.5);
+		phase = otherphase + (uint32_t)(bufferSize * 0x1000 * stereo * 0.5);
 	}
 
 	uint32_t getPhase () const { return phase; };
@@ -48,9 +48,9 @@ private:
 	{
 		for (size_t i = 0; i < bufferSize; i++)
 		{
-			fractable[i] = (FloatT) ((double)i / bufferSize);
+			fractable[i] = (FloatT)((double)i / bufferSize);
 			buffer[i] =
-			    (FloatT) ((1.0 + std::sin ((double)i / bufferSize * 2.0 * 3.1415926535)) * 0.5);
+				(FloatT)((1.0 + std::sin ((double)i / bufferSize * 2.0 * 3.1415926535)) * 0.5);
 		}
 
 		for (size_t i = 0; i < bufferSize - 1; i++)
@@ -70,7 +70,7 @@ private:
 	uint32_t tmp {0};
 };
 //------------------------------------------------------------------------
-template <typename FloatT, size_t maxStages = 23>
+template<typename FloatT, size_t maxStages = 23>
 class SupaPhaserAlgo
 {
 	static constexpr FloatT DIST_FIX {0.8};
@@ -121,15 +121,15 @@ public:
 
 		FloatT feed = parameters[SupaPhaserParam::Feed] * 0.99;
 		FloatT outtmp =
-		    gainMap (parameters[SupaPhaserParam::Gain]) * (FloatT)sqrt (1 - feed * feed);
+			gainMap (parameters[SupaPhaserParam::Gain]) * (FloatT)sqrt (1 - feed * feed);
 		FloatT freqtmp1 =
-		    (1 - parameters[SupaPhaserParam::Mixture]) *
-		    (parameters[SupaPhaserParam::MaxFreq] + parameters[SupaPhaserParam::MinFreq]) * 0.5;
+			(1 - parameters[SupaPhaserParam::Mixture]) *
+			(parameters[SupaPhaserParam::MaxFreq] + parameters[SupaPhaserParam::MinFreq]) * 0.5;
 		FloatT freqtmp2 =
-		    (parameters[SupaPhaserParam::MaxFreq] - parameters[SupaPhaserParam::MinFreq]) * 0.5 *
-		    (1 - parameters[SupaPhaserParam::Mixture]);
+			(parameters[SupaPhaserParam::MaxFreq] - parameters[SupaPhaserParam::MinFreq]) * 0.5 *
+			(1 - parameters[SupaPhaserParam::Mixture]);
 		FloatT freq = ScaleFreq<FloatT> (parameters[SupaPhaserParam::Freq], 4,
-		                                 parameters[SupaPhaserParam::Extend] > 0.5 ? 10. : 2.);
+										 parameters[SupaPhaserParam::Extend] > 0.5 ? 10. : 2.);
 
 		osc1.setFreq (freq);
 		osc2.setFreq (freq);
@@ -147,7 +147,7 @@ public:
 			ga = (FloatT)expf (-1. / (sampleRate * 0.0001));
 		else
 			ga = (FloatT)expf (
-			    -1. / (sampleRate * parameters[SupaPhaserParam::Attack] * 0.4)); // 400Ms Max
+				-1. / (sampleRate * parameters[SupaPhaserParam::Attack] * 0.4)); // 400Ms Max
 
 		ga2 = 1. - ga;
 
@@ -161,7 +161,7 @@ public:
 		gr2 = 1 - gr;
 
 		FloatT envtmp2 =
-		    parameters[SupaPhaserParam::MaxEnv] * 2.5 - parameters[SupaPhaserParam::MinEnv] * 1.5;
+			parameters[SupaPhaserParam::MaxEnv] * 2.5 - parameters[SupaPhaserParam::MinEnv] * 1.5;
 		FloatT envtmp1 = parameters[SupaPhaserParam::MinEnv] * 1.5;
 
 		// distortion
@@ -202,13 +202,13 @@ public:
 
 			// phaser parameter
 			aL = -parameters[SupaPhaserParam::Mixture] * envscale - freqtmp1 -
-			     (FloatT)LFO1 * freqtmp2;
+				 (FloatT)LFO1 * freqtmp2;
 
 			// Distortion
 			inL *= k2 / (1. + k * env1in);
 
 			inputL =
-			    inL + prevOutL * feed; // input to the phaser is a mix of x and the feedback signal
+				inL + prevOutL * feed; // input to the phaser is a mix of x and the feedback signal
 
 			/////////////////////////////////////////////////////////////////////////////////////////
 			// RIGHT
@@ -231,7 +231,7 @@ public:
 
 			// phaser var
 			aR = -parameters[SupaPhaserParam::Mixture] * envscale - freqtmp1 -
-			     (FloatT)LFO2 * freqtmp2;
+				 (FloatT)LFO2 * freqtmp2;
 
 			// Distort
 			inR *= k2 / (1. + k * env2in);
@@ -240,7 +240,7 @@ public:
 
 			// blah...
 			phase2 (y1.data (), in_11.data (), y2.data (), in_12.data (), nStages, inputL, inputR,
-			        aL, aR);
+					aL, aR);
 
 			prevOutL = y1[nStages - 1];
 			prevOutR = y2[nStages - 1];
@@ -248,16 +248,16 @@ public:
 			if (invertWet)
 			{
 				*out1++ =
-				    (parameters[SupaPhaserParam::DryWet] * (inL + prevOutL) - prevOutL) * outtmp;
+					(parameters[SupaPhaserParam::DryWet] * (inL + prevOutL) - prevOutL) * outtmp;
 				*out2++ =
-				    (parameters[SupaPhaserParam::DryWet] * (inR + prevOutR) - prevOutR) * outtmp;
+					(parameters[SupaPhaserParam::DryWet] * (inR + prevOutR) - prevOutR) * outtmp;
 			}
 			else
 			{
 				*out1++ =
-				    (parameters[SupaPhaserParam::DryWet] * (inL - prevOutL) + prevOutL) * outtmp;
+					(parameters[SupaPhaserParam::DryWet] * (inL - prevOutL) + prevOutL) * outtmp;
 				*out2++ =
-				    (parameters[SupaPhaserParam::DryWet] * (inR - prevOutR) + prevOutR) * outtmp;
+					(parameters[SupaPhaserParam::DryWet] * (inR - prevOutR) + prevOutR) * outtmp;
 			}
 
 			if (invertFeed)
@@ -270,7 +270,7 @@ public:
 
 private:
 	void phase2 (FloatT* y1, FloatT* in_11, FloatT* y2, FloatT* in_12, int32_t n, FloatT inputL,
-	             FloatT inputR, FloatT aLeft, FloatT aRight) const
+				 FloatT inputR, FloatT aLeft, FloatT aRight) const
 	{
 		FloatT tmpL = y1[0];
 		FloatT tmpR = y2[0];
@@ -316,7 +316,7 @@ private:
 			return;
 		noise.resize (size);
 		for (auto& n : noise)
-			n = (FloatT) (((double)rand ()) / (RAND_MAX * 1048576.0));
+			n = (FloatT)(((double)rand ()) / (RAND_MAX * 1048576.0));
 	}
 
 	static FloatT gainMap (FloatT mm)
