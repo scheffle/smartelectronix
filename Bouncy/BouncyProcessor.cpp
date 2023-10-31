@@ -87,7 +87,7 @@ struct BouncyProcessor final : AudioEffect
 
 	void setParameter (ParamID param, ParamValue value)
 	{
-		if (param == asIndex(BouncyParam::MaxDelay))
+		if (param == asIndex (BouncyParam::MaxDelay))
 		{
 			double beatzf = value * NUM_BEATS * 8;
 			uint32_t beatzi = (uint32_t)beatzf;
