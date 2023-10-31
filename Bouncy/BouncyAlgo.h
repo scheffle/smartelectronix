@@ -21,13 +21,13 @@ protected:
 	inline ~Multitap ();
 
 	inline void setDelay (uint32_t size);
-	inline void setParameters (const FloatT _amp[32], const FloatT _delay[32]);
+	inline void setParameters (const std::array<FloatT,32>& _amp, const std::array<FloatT,32>& _delay);
 
 private:
 	FloatT* buffer;
 
-	FloatT amp[32];
-	uint32_t delay[32];
+	std::array<FloatT,32> amp;
+	std::array<uint32_t,32> delay;
 
 	uint32_t buffersize;
 	uint32_t index;
@@ -51,8 +51,8 @@ public:
 
 	inline void setParameters (FloatT max, FloatT d, FloatT a, FloatT r)
 	{
-		FloatT delay[32]; // delay in SAMPLES
-		FloatT amp[32];
+		std::array<FloatT,32> delay; // delay in SAMPLES
+		std::array<FloatT,32> amp;
 
 		FloatT delay_shape = std::pow (2., std::abs (d * 2. - 1.) * 6. - 3.);
 		FloatT amp_shape = std::pow (2., std::abs (a * 2. - 1.) * 6. - 3.);
@@ -175,7 +175,7 @@ void Multitap<FloatT>::process (FloatT* inputs, FloatT* outputs, uint32_t nSampl
 			out3 += buffer[(index - delay[i + 3]) & mask] * amp[i + 3];
 		}
 
-		outputs[j] = out0 + out1 + out2 + out3;
+		outputs[j] = inputs[j] + (out0 + out1 + out2 + out3) / 4.;
 
 		index++;
 		index &= mask;
@@ -184,21 +184,17 @@ void Multitap<FloatT>::process (FloatT* inputs, FloatT* outputs, uint32_t nSampl
 
 //------------------------------------------------------------------------
 template<typename FloatT>
-void Multitap<FloatT>::setParameters (const FloatT _amp[32], const FloatT _delay[32])
+void Multitap<FloatT>::setParameters (const std::array<FloatT,32>& _amp, const std::array<FloatT,32>& _delay)
 {
 	FloatT maxdelay = 0.;
-	int32_t i;
-	for (i = 0; i < 32; i++)
-		maxdelay = _delay[i] > maxdelay ? _delay[i] : maxdelay;
+	maxdelay = *std::max_element (std::begin (_delay), std::end (_delay));
 
 	if ((uint32_t)maxdelay > buffersize)
 		setDelay ((uint32_t)maxdelay);
 
-	for (i = 0; i < 32; i++)
-	{
+	for (auto i = 0u; i < 32u; i++)
 		delay[i] = (uint32_t)_delay[i];
-		amp[i] = _amp[i];
-	}
+	amp = _amp;
 }
 
 //------------------------------------------------------------------------
