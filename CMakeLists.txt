@@ -27,6 +27,7 @@ smtg_enable_vst3_sdk()
 
 add_subdirectory("${vst3utils_PATH}" ${PROJECT_BINARY_DIR}/vst3utils)
 
+add_subdirectory(Bouncy)
 add_subdirectory(CrazyIvan)
 add_subdirectory(Cyanide2)
 add_subdirectory(H2O)
@@ -62,10 +63,11 @@ target_compile_features(Bram-Smartelectronix
 target_link_libraries(Bram-Smartelectronix PRIVATE 
 	sdk
 	vst3utils
-	SupaPhaser
-	SupaTrigga
-	Madshifta
-	H2O
+	Bouncy
 	Cyanide
 	CrazyIvan
+	H2O
+	Madshifta
+	SupaPhaser
+	SupaTrigga
 )

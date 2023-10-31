@@ -10,12 +10,13 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 
-#include "../SupaPhaser/SupaPhaserCommon.h"
-#include "../SupaTrigga/SupaTriggerCommon.h"
-#include "../Madshifta/MadshiftaCommon.h"
-#include "../H2O/H2OCommon.h"
+#include "../Bouncy/BouncyCommon.h"
 #include "../Cyanide2/CyanideCommon.h"
 #include "../CrazyIvan/CrazyIvanCommon.h"
+#include "../H2O/H2OCommon.h"
+#include "../Madshifta/MadshiftaCommon.h"
+#include "../SupaPhaser/SupaPhaserCommon.h"
+#include "../SupaTrigga/SupaTriggerCommon.h"
 
 #include "public.sdk/source/main/pluginfactory_constexpr.h"
 
@@ -23,7 +24,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 
 //------------------------------------------------------------------------
-BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 12)
+BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 14)
 
 //------------------------------------------------------------------------
 DEF_CLASS (SmartElectronix::SupaPhaserProcessorUID, PClassInfo::kManyInstances,
@@ -78,6 +79,15 @@ DEF_CLASS (SmartElectronix::CrazyIvanProcessorUID, PClassInfo::kManyInstances, k
 DEF_CLASS (SmartElectronix::CrazyIvanControllerUID, PClassInfo::kManyInstances,
 		   kVstComponentControllerClass, "CrazyIvan", Vst::kDistributable, "", "1.0.0",
 		   kVstVersionString, SmartElectronix::createCrazyIvanController, nullptr)
+
+//------------------------------------------------------------------------
+DEF_CLASS (SmartElectronix::BouncyProcessorUID, PClassInfo::kManyInstances,
+		   kVstAudioEffectClass, "Bouncy", Vst::kDistributable, Vst::PlugType::kFxDelay,
+		   "1.0.0", kVstVersionString, SmartElectronix::createBouncyProcessor, nullptr)
+
+DEF_CLASS (SmartElectronix::BouncyControllerUID, PClassInfo::kManyInstances,
+		   kVstComponentControllerClass, "Bouncy", Vst::kDistributable, "", "1.0.0",
+		   kVstVersionString, SmartElectronix::createBouncyController, nullptr)
 
 //------------------------------------------------------------------------
 END_FACTORY

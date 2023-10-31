@@ -1,18 +1,20 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required (VERSION 3.5)
 
-include(${CMAKE_CURRENT_SOURCE_DIR}/../common/common.cmake)
+set (targetname "Bouncy")
 
-pre_build()
-
-project(Bouncy)
-
-set(PROJECT_SOURCE
-  Bouncy.cpp
-  Multitap.cpp
-  Registry.cpp
-  vstxsynth.cpp
-  vstxsynthmain.cpp
-  vstxsynthproc.cpp
+set (${targetname}_sources 
+	BouncyAlgo.h 
+	BouncyCommon.h 
+	BouncyController.cpp 
+	BouncyProcessor.cpp
 )
 
-build_vst_nogui(Bouncy "${PROJECT_SOURCE}")
+add_library (${targetname} STATIC ${${targetname}_sources})
+
+target_compile_features (${targetname} PUBLIC cxx_std_17)
+
+target_link_libraries (${targetname}
+	PRIVATE
+		sdk
+		vst3utils
+)
