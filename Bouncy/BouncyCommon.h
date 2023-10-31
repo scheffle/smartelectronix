@@ -50,7 +50,7 @@ using vst3utils::param::range_description;
 //------------------------------------------------------------------------
 static constexpr std::array<vst3utils::param::description, BouncyParameters::count ()>
 	bouncyParameterDescriptions = {{
-		{range_description (u"Max Delay", 0., linear_functions<0, 16> (), 0, u"beats")},
+		{range_description (u"Max Delay", 0., linear_functions<0, 16> (), 2, u"beats")},
 		{range_description (u"Delay Shape", 0., linear_functions<-1, 1> (), 1)},
 		{range_description (u"Amp Shape", 0., linear_functions<-1, 1> (), 1)},
 		{list_description (u"Rand Amp", 0, vst3utils::param::strings_on_off)},
