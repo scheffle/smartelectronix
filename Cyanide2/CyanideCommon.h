@@ -1,11 +1,15 @@
 
 #pragma once
 
-#include "../vst3/paramdesc.h"
+#include "vst3utils/enum_array.h"
+#include "vst3utils/norm_plain_conversion.h"
+#include "vst3utils/parameter_description.h"
+#include "vst3utils/smooth_value.h"
 
 #include "pluginterfaces/base/funknown.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/vst/ivstmessage.h"
+#include "pluginterfaces/vst/vsttypes.h"
 #include <array>
 #include <cmath>
 #include <optional>
@@ -21,6 +25,8 @@ static DECLARE_UID (CyanideControllerUID, 0x116CB059, 0xA17B4978, 0x8B2672D5, 0x
 
 static constexpr size_t CyanideMaxSplines = 50;
 
+using Steinberg::Vst::ParamID;
+
 //------------------------------------------------------------------------
 enum class CyanideParam
 {
@@ -34,9 +40,9 @@ enum class CyanideParam
 	DryWet,
 	OverSample,
 
-	Count
+	enum_end
 };
-using CyanideParameters = VST3::EnumArray<VST3::SmoothParameter, CyanideParam>;
+using CyanideParameters = vst3utils::enum_array<vst3utils::smooth_value<double>, CyanideParam>;
 
 //------------------------------------------------------------------------
 inline constexpr size_t asIndex (CyanideParam param)
@@ -47,19 +53,24 @@ inline constexpr size_t asIndex (CyanideParam param)
 static const constexpr std::array<const char16_t*, 2> OversampleStrings = {
     u"No oversampling", u"16 times oversampling"};
 
+using vst3utils::param::linear_functions;
+using vst3utils::param::list_description;
+using vst3utils::param::range_description;
+using vst3utils::param::steps_functions;
+
 //------------------------------------------------------------------------
-static constexpr std::array<VST3::ParamDesc, asIndex (CyanideParam::Count)>
-    cyanideParameterDescriptions = {{
-        {u"bypass", 0., {VST3::StepCount {1}}, VST3::OnOffStrings.data ()},
-        {u"PreGain", 0.8, {VST3::Range {0., 100., 0, u"dB"}}},
-        {u"PreFilter", 1., {VST3::Range {0., 100., 0, u"Hz"}}},
-        {u"PostGain", 0.8, {VST3::Range {0., 100., 0, u"dB"}}},
-        {u"PostFilter", 1., {VST3::Range {0., 100., 0, u"Hz"}}},
-        {u"PreType", 0., {VST3::Range {-100., 100., 0}}},
-        {u"PostType", 0., {VST3::Range {-100., 100., 0}}},
-        {u"DryWet", 1., {VST3::Range {0., 100., 0}}},
-        {u"OverSample", 1., {VST3::StepCount {1}}, OversampleStrings.data ()},
-    }};
+static constexpr std::array<vst3utils::param::description, CyanideParameters::count ()>
+	cyanideParameterDescriptions = {{
+		{list_description (u"bypass", 0., vst3utils::param::strings_on_off)},
+		{range_description (u"PreGain", 80., linear_functions<0, 100> (), 0, u"dB")},
+		{range_description (u"PreFilter", 100., linear_functions<0, 100> (), 0, u"Hz")},
+		{range_description (u"PostGain", 80., linear_functions<0, 100> (), 0, u"dB")},
+		{range_description (u"PostFilter", 100., linear_functions<0, 100> (), 0, u"Hz")},
+		{range_description (u"PreType", -100., linear_functions<-100, 100> (), 0)},
+		{range_description (u"PostType", -100., linear_functions<-100, 100> (), 0)},
+		{range_description (u"DryWet", 100., linear_functions<0, 100> (), 0)},
+		{list_description (u"OverSample", 1, OversampleStrings)},
+	}};
 
 //------------------------------------------------------------------------
 template <typename FloatT>

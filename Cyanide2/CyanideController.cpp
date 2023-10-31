@@ -1,19 +1,19 @@
-#include "../vst3/parameter.h"
 #include "CyanideAlgo.h"
 #include "Preview.h"
 #include "ShaperView.h"
-#include "vstgui/lib/iviewlistener.h"
-#include "vstgui/plugin-bindings/vst3editor.h"
+#include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/utility/stringconvert.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
-#include "base/source/fstreamer.h"
+#include "vst3utils/parameter.h"
+#include "vst3utils/string_conversion.h"
+#include "vstgui/lib/iviewlistener.h"
+#include "vstgui/plugin-bindings/vst3editor.h"
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {
 
 using namespace Steinberg;
 using namespace Steinberg::Vst;
-using namespace VST3;
 using namespace VSTGUI;
 
 //------------------------------------------------------------------------
@@ -23,14 +23,11 @@ enum class CyanideUIParam
 	Guides,
 	Zoom,
 
-	Count,
+	enum_end,
 };
 
 //------------------------------------------------------------------------
-inline constexpr size_t asIndex (CyanideUIParam param)
-{
-	return static_cast<size_t> (param);
-}
+inline constexpr ParamID asIndex (CyanideUIParam param) { return static_cast<ParamID> (param); }
 
 static const constexpr std::array<double, 9> zoomFactors = {1.,   1.25, 1.5,  1.75, 2.,
                                                             2.25, 2.5,  2.75, 3.};
@@ -38,17 +35,17 @@ static const constexpr std::array<const char16_t*, 9> zoomFactorStrings = {
     u"100 %", u"125 %", u"150 %", u"175 %", u"200 %", u"225 %", u"250 %", u"275 %", u"300 %"};
 
 //------------------------------------------------------------------------
-static constexpr std::array<VST3::ParamDesc, asIndex (CyanideUIParam::Count)>
-    cyanideUIParameterDescriptions = {{
-        {u"Reset", 0., {VST3::StepCount {1}}}, //
-        {u"Show Guides", 0., {VST3::StepCount {1}}},
-        {u"Zoom", 0., {VST3::StepCount {zoomFactors.size () - 1}}, zoomFactorStrings.data ()},
-    }};
+static constexpr std::array<vst3utils::param::description, asIndex (CyanideUIParam::enum_end)>
+	cyanideUIParameterDescriptions = {{
+		{steps_description (u"Reset", 0., steps_functions<1> ())}, //
+		{steps_description (u"Show Guides", 0., steps_functions<1> ())},
+		{list_description (u"Zoom", 0., zoomFactorStrings)},
+	}};
 
 //------------------------------------------------------------------------
 struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewListenerAdapter
 {
-	using Parameter = VST3::Parameter;
+	using Parameter = vst3utils::parameter;
 
 	static constexpr int32_t UIParamOffset = 10000;
 
@@ -69,10 +66,10 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 	{
 		if (auto params = loadCyanideState (state))
 		{
-			for (auto i = 0; i < asIndex (CyanideParam::Count); ++i)
+			for (auto i = 0; i < CyanideParameters::count (); ++i)
 			{
 				if (auto param = parameters.getParameter (i))
-					param->setNormalized (params->first.at (i).getValue ());
+					param->setNormalized (params->first.at (i).get ());
 			}
 			dataSet = std::move (params->second);
 			return kResultTrue;
@@ -135,19 +132,20 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 
 	void createParameters ()
 	{
-		for (auto pid = 0; pid < asIndex (CyanideParam::Count); ++pid)
+		for (auto pid = 0; pid < CyanideParameters::count (); ++pid)
 		{
 			auto param = new Parameter (pid, cyanideParameterDescriptions[pid]);
 			parameters.addParameter (param);
 		}
 		parameters.getParameter (asIndex (CyanideParam::Bypass))->getInfo ().flags |=
-		    Vst::ParameterInfo::kIsBypass;
+			Vst::ParameterInfo::kIsBypass;
 
 		auto fiftyFiftyDisplay = [] (const auto& param, auto norm, String128 outString) {
 			auto rhs = static_cast<int32_t> (norm * 100.);
 			auto lhs = 100 - rhs;
 			auto str = std::to_string (lhs) + "/" + std::to_string (rhs);
-			StringConvert::convert (str, outString);
+			vst3utils::copy_ascii_to_utf16 (str, outString,
+											outString + sizeof (String128) / sizeof (tchar));
 		};
 
 		auto norm2db = [] (const auto& param, auto norm) -> ParamValue {
@@ -157,52 +155,52 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		if (auto param =
 		        static_cast<Parameter*> (parameters.getParameter (asIndex (CyanideParam::PreGain))))
 		{
-			param->setCustomToPlainFunc (norm2db);
+			param->set_custom_to_plain_func (norm2db);
 		}
 		if (auto param = static_cast<Parameter*> (
-		        parameters.getParameter (asIndex (CyanideParam::PostGain))))
+				parameters.getParameter (asIndex (CyanideParam::PostGain))))
 		{
-			param->setCustomToPlainFunc (norm2db);
+			param->set_custom_to_plain_func (norm2db);
 		}
 		if (auto param =
-		        static_cast<Parameter*> (parameters.getParameter (asIndex (CyanideParam::DryWet))))
+				static_cast<Parameter*> (parameters.getParameter (asIndex (CyanideParam::DryWet))))
 		{
-			param->setCustomToStringFunc (fiftyFiftyDisplay);
+			param->set_custom_to_string_func (fiftyFiftyDisplay);
 		}
 		if (auto param =
-		        static_cast<Parameter*> (parameters.getParameter (asIndex (CyanideParam::PreType))))
+				static_cast<Parameter*> (parameters.getParameter (asIndex (CyanideParam::PreType))))
 		{
-			param->setCustomToStringFunc (fiftyFiftyDisplay);
+			param->set_custom_to_string_func (fiftyFiftyDisplay);
 		}
 		if (auto param = static_cast<Parameter*> (
-		        parameters.getParameter (asIndex (CyanideParam::PostType))))
+				parameters.getParameter (asIndex (CyanideParam::PostType))))
 		{
-			param->setCustomToStringFunc (fiftyFiftyDisplay);
+			param->set_custom_to_string_func (fiftyFiftyDisplay);
 		}
 		if (auto param = static_cast<Parameter*> (
-		        parameters.getParameter (asIndex (CyanideParam::PreFilter))))
+				parameters.getParameter (asIndex (CyanideParam::PreFilter))))
 		{
-			param->setCustomToPlainFunc ([] (const auto&, ParamValue norm) {
+			param->set_custom_to_plain_func ([] (const auto&, ParamValue norm) {
 				return CyanideAlgoDouble::ButterXOver::calcFreq (norm, 44100.);
 			});
 		}
 		if (auto param = static_cast<Parameter*> (
-		        parameters.getParameter (asIndex (CyanideParam::PostFilter))))
+				parameters.getParameter (asIndex (CyanideParam::PostFilter))))
 		{
-			param->setCustomToPlainFunc ([] (const auto&, ParamValue norm) {
+			param->set_custom_to_plain_func ([] (const auto&, ParamValue norm) {
 				return CyanideAlgoDouble::ButterXOver::calcFreq (norm, 44100.);
 			});
 		}
 
-		for (auto pid = 0; pid < asIndex (CyanideUIParam::Count); ++pid)
+		for (auto pid = 0; pid < asIndex (CyanideUIParam::enum_end); ++pid)
 		{
 			auto param = new Parameter (pid + UIParamOffset, cyanideUIParameterDescriptions[pid]);
 			uiParameters.addParameter (param);
 		}
 		if (auto param = static_cast<Parameter*> (
-		        uiParameters.getParameter (asIndex (CyanideUIParam::Reset) + UIParamOffset)))
+				uiParameters.getParameter (asIndex (CyanideUIParam::Reset) + UIParamOffset)))
 		{
-			param->addListener ([&] (auto&, auto value) {
+			param->add_listener ([&] (auto&, auto value) {
 				if (value > 0.5)
 				{
 					dataSet.reset ();
@@ -215,13 +213,13 @@ struct CyanideController final : EditControllerEx1, VST3EditorDelegate, ViewList
 		}
 		if (auto param = getGuidesParameter ())
 		{
-			param->addListener ([&] (auto&, auto value) {
+			param->add_listener ([&] (auto&, auto value) {
 				forAllShaperViews ([&] (auto&& v) { v->setGuides (value > 0.5); });
 			});
 		}
 		if (auto param = getZoomParameter ())
 		{
-			param->addListener ([this] (auto&, auto) { setZoomFromParameter (); });
+			param->add_listener ([this] (auto&, auto) { setZoomFromParameter (); });
 		}
 	}
 
@@ -386,7 +384,7 @@ std::optional<std::pair<CyanideParameters, SplinePointDataSet>> loadCyanideState
 		double value;
 		if (!s.readDouble (value))
 			return {};
-		p.setValue (value);
+		p.set (value);
 	}
 	SplinePointDataSet data;
 	if (!s.readInt32 (data.numPoints))
@@ -411,7 +409,7 @@ bool saveCyanideState (const CyanideParameters& parameter, const SplinePointData
 	s.writeInt32u (static_cast<uint32> (parameter.size ()));
 	for (const auto& p : parameter)
 	{
-		s.writeDouble (p.getValue ());
+		s.writeDouble (p.get ());
 	}
 	s.writeInt32 (data.numPoints);
 	for (const auto& point : data.points)

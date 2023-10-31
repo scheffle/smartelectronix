@@ -30,7 +30,7 @@ struct H2OProcessor final : AudioEffect
 	{
 		setControllerClass (H2OControllerUID);
 		for (auto index = 0u; index < parameter.size (); ++index)
-			parameter[index] = h2oParameterDescriptions[index].defaultNormalized;
+			parameter[index] = h2oParameterDescriptions[index].default_normalized;
 	}
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
@@ -55,11 +55,11 @@ struct H2OProcessor final : AudioEffect
 		{
 			algo = H2OAlgoDouble ();
 		}
-		for (auto i = 0u; i < static_cast<size_t> (H2OParam::Count); ++i)
+		for (auto i = 0u; i < H2OParameters::count (); ++i)
 			setParameter (i, parameter[i]);
 		std::visit (
-		    [&] (auto&& a) { a.setupProcess (newSetup.sampleRate, newSetup.maxSamplesPerBlock); },
-		    algo);
+			[&] (auto&& a) { a.setupProcess (newSetup.sampleRate, newSetup.maxSamplesPerBlock); },
+			algo);
 
 		return kResultOk;
 	}

@@ -1,19 +1,18 @@
-#include "../vst3/parameter.h"
 #include "CrazyIvanCommon.h"
-#include "public.sdk/source/vst/vsteditcontroller.h"
 #include "base/source/fstreamer.h"
+#include "public.sdk/source/vst/vsteditcontroller.h"
+#include "vst3utils/parameter.h"
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {
 
 using namespace Steinberg;
 using namespace Steinberg::Vst;
-using namespace VST3;
 
 //------------------------------------------------------------------------
 struct CrazyIvanController final : public EditControllerEx1
 {
-	using Parameter = VST3::Parameter;
+	using Parameter = vst3utils::parameter;
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
 	{
@@ -31,7 +30,7 @@ struct CrazyIvanController final : public EditControllerEx1
 	{
 		if (auto params = loadCrazyIvanState (state))
 		{
-			for (auto i = 0; i < asIndex (CrazyIvanParam::Count); ++i)
+			for (auto i = 0; i < CrazyIvanParameters::count (); ++i)
 			{
 				if (auto param = parameters.getParameter (i))
 					param->setNormalized (params->at (i));
@@ -42,13 +41,13 @@ struct CrazyIvanController final : public EditControllerEx1
 	}
 	void createParameters ()
 	{
-		for (auto pid = 0; pid < asIndex (CrazyIvanParam::Count); ++pid)
+		for (auto pid = 0; pid < CrazyIvanParameters::count (); ++pid)
 		{
 			auto param = new Parameter (pid, crazyIvanParameterDescriptions[pid]);
 			parameters.addParameter (param);
 		}
-		parameters.getParameter (asIndex (CrazyIvanParam::Bypass))->getInfo ().flags |=
-		    Vst::ParameterInfo::kIsBypass;
+		if (auto param = parameters.getParameter (asIndex (CrazyIvanParam::Bypass)))
+			param->getInfo ().flags |= Vst::ParameterInfo::kIsBypass;
 #if 0
 		auto param =
 		    static_cast<Parameter*> (parameters.getParameter (asIndex (CrazyIvanParam::Granularity)));

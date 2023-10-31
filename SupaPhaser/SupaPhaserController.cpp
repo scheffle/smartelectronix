@@ -7,25 +7,23 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public 
 details. You should have received a copy of the GNU General Public License along with Foobar. If
 not, see <https://www.gnu.org/licenses/>. */
 
-#include "../vst3/parameter.h"
-
 #include "MultiStateButton.h"
 #include "SupaPhaserCommon.h"
-#include "vstgui/plugin-bindings/vst3editor.h"
-#include "public.sdk/source/vst/vsteditcontroller.h"
 #include "base/source/fstreamer.h"
+#include "public.sdk/source/vst/vsteditcontroller.h"
+#include "vst3utils/parameter.h"
+#include "vstgui/plugin-bindings/vst3editor.h"
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {
 
 using namespace Steinberg;
 using namespace Steinberg::Vst;
-using namespace VST3;
 
 //------------------------------------------------------------------------
 struct SupaPhaserController final : public EditControllerEx1
 {
-	using Parameter = VST3::Parameter;
+	using Parameter = vst3utils::parameter;
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
 	{
@@ -43,10 +41,10 @@ struct SupaPhaserController final : public EditControllerEx1
 	{
 		if (auto params = loadSupaPhaserState (state))
 		{
-			for (auto i = 0; i < asIndex (SupaPhaserParam::Count); ++i)
+			for (auto i = 0; i < SupaPhaserParameters::count (); ++i)
 			{
 				if (auto param = parameters.getParameter (i))
-					param->setNormalized (params->at (i).getValue ());
+					param->setNormalized (params->at (i).get ());
 			}
 			return kResultTrue;
 		}
@@ -54,25 +52,25 @@ struct SupaPhaserController final : public EditControllerEx1
 	}
 	void createParameters ()
 	{
-		for (auto pid = 0; pid < asIndex (SupaPhaserParam::Count); ++pid)
+		for (auto pid = 0; pid < SupaPhaserParameters::count (); ++pid)
 		{
 			auto param = new Parameter (pid, supaPhaserParameterDescriptions[pid]);
 			parameters.addParameter (param);
 		}
-		parameters.getParameter (asIndex (SupaPhaserParam::Bypass))->getInfo ().flags |=
-		    Vst::ParameterInfo::kIsBypass;
+		if (auto param = parameters.getParameter (asIndex (SupaPhaserParam::Bypass)))
+			param->getInfo ().flags |= Vst::ParameterInfo::kIsBypass;
 		auto param =
-		    static_cast<Parameter*> (parameters.getParameter (asIndex (SupaPhaserParam::Freq)));
+			static_cast<Parameter*> (parameters.getParameter (asIndex (SupaPhaserParam::Freq)));
 		assert (param);
-		param->setCustomToPlainFunc ([&] (const Parameter& param, Vst::ParamValue norm) {
+		param->set_custom_to_plain_func ([&] (const Parameter& param, Vst::ParamValue norm) {
 			auto extendParam = parameters.getParameter (asIndex (SupaPhaserParam::Extend));
 			auto extend = extendParam->toPlain (extendParam->getNormalized ());
 			return ScaleFreq (norm, 4., extend ? 10. : 2.);
 		});
 		param =
-		    static_cast<Parameter*> (parameters.getParameter (asIndex (SupaPhaserParam::Extend)));
+			static_cast<Parameter*> (parameters.getParameter (asIndex (SupaPhaserParam::Extend)));
 		assert (param);
-		param->addListener ([&] (Parameter&, ParamValue) {
+		param->add_listener ([&] (Parameter&, ParamValue) {
 			parameters.getParameter (asIndex (SupaPhaserParam::Freq))->changed ();
 			componentHandler->restartComponent (RestartFlags::kParamValuesChanged);
 		});
@@ -112,7 +110,7 @@ std::optional<SupaPhaserParameters> loadSupaPhaserState (Steinberg::IBStream* st
 		double value;
 		if (!s.readDouble (value))
 			return {};
-		p.setValue (value);
+		p.set (value);
 	}
 	return {result};
 }
@@ -125,7 +123,7 @@ bool saveSupaPhaserState (const SupaPhaserParameters& parameter, Steinberg::IBSt
 	s.writeInt32 (stateVersion);
 	for (const auto& p : parameter)
 	{
-		s.writeDouble (p.getValue ());
+		s.writeDouble (p.get ());
 	}
 	return true;
 }

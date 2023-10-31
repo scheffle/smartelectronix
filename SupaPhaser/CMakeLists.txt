@@ -22,5 +22,6 @@ target_link_libraries(${targetname}
     PRIVATE
         sdk
         vstgui_support
+		vst3utils
 )
 

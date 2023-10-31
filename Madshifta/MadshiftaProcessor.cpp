@@ -20,7 +20,7 @@ struct MadshiftaProcessor final : AudioEffect
 	{
 		setControllerClass (MadshiftaControllerUID);
 		for (auto index = 0u; index < parameter.size (); ++index)
-			parameter[index].setValue (madshiftaParameterDescriptions[index].defaultNormalized);
+			parameter[index].set (madshiftaParameterDescriptions[index].default_normalized);
 	}
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
@@ -99,9 +99,9 @@ struct MadshiftaProcessor final : AudioEffect
 				break;
 			}
 		}
-		parameter[param].setValue (value);
+		parameter[param].set (value);
 	}
-	
+
 	void handleParameterChanges (IParameterChanges* inputParameterChanges)
 	{
 		int32 numParamsChanged = inputParameterChanges->getParameterCount ();
@@ -183,16 +183,15 @@ struct MadshiftaProcessor final : AudioEffect
 					}
 					else if (event.type == Event::EventTypes::kScaleEvent)
 					{
-						parameter[MadshiftaParam::Root].setValue (event.scale.root / 127.);
+						parameter[MadshiftaParam::Root].set (event.scale.root / 127.);
 						if (data.outputParameterChanges)
 						{
 							int32 index = 0;
 							if (auto queue = data.outputParameterChanges->addParameterData (
-							        asIndex (MadshiftaParam::Root), index))
+									asIndex (MadshiftaParam::Root), index))
 							{
 								index = 0;
-								queue->addPoint (0, parameter[MadshiftaParam::Root].getValue (),
-								                 index);
+								queue->addPoint (0, parameter[MadshiftaParam::Root].get (), index);
 							}
 						}
 					}

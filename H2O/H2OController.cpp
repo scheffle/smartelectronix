@@ -1,27 +1,26 @@
 
-#include "../vst3/parameter.h"
-
 #include "H2OCommon.h"
+#include "base/source/fstreamer.h"
+#include "public.sdk/source/vst/utility/stringconvert.h"
+#include "public.sdk/source/vst/vsteditcontroller.h"
+#include "vst3utils/parameter.h"
+#include "vst3utils/string_conversion.h"
 #include "vstgui/lib/controls/ctextlabel.h"
 #include "vstgui/lib/iviewlistener.h"
 #include "vstgui/plugin-bindings/vst3editor.h"
 #include "vstgui/uidescription/uiattributes.h"
-#include "public.sdk/source/vst/utility/stringconvert.h"
-#include "public.sdk/source/vst/vsteditcontroller.h"
-#include "base/source/fstreamer.h"
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {
 
 using namespace Steinberg;
 using namespace Steinberg::Vst;
-using namespace VST3;
 using namespace VSTGUI;
 
 //------------------------------------------------------------------------
 struct H2OController final : EditControllerEx1, VST3EditorDelegate, ViewListenerAdapter
 {
-	using Parameter = VST3::Parameter;
+	using Parameter = vst3utils::parameter;
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
 	{
@@ -39,7 +38,7 @@ struct H2OController final : EditControllerEx1, VST3EditorDelegate, ViewListener
 	{
 		if (auto params = loadH2OState (state))
 		{
-			for (auto i = 0; i < asIndex (H2OParam::Count); ++i)
+			for (auto i = 0; i < H2OParameters::count (); ++i)
 			{
 				if (auto param = parameters.getParameter (i))
 					param->setNormalized (params->at (i));
@@ -51,23 +50,13 @@ struct H2OController final : EditControllerEx1, VST3EditorDelegate, ViewListener
 
 	void createParameters ()
 	{
-		for (auto pid = 0; pid < asIndex (H2OParam::Count); ++pid)
+		for (auto pid = 0u; pid < H2OParameters::count (); ++pid)
 		{
 			auto param = new Parameter (pid, h2oParameterDescriptions[pid]);
 			parameters.addParameter (param);
 		}
-		parameters.getParameter (asIndex (H2OParam::Bypass))->getInfo ().flags |=
-		    Vst::ParameterInfo::kIsBypass;
-
-		auto param =
-		    static_cast<Parameter*> (parameters.getParameter (asIndex (H2OParam::PostAmp)));
-		assert (param);
-		param->setCustomToPlainFunc (
-		    [] (const Parameter& param, Vst::ParamValue norm) { return 20. * std::log10 (norm); });
-		param = static_cast<Parameter*> (parameters.getParameter (asIndex (H2OParam::PreAmp)));
-		assert (param);
-		param->setCustomToPlainFunc (
-		    [] (const Parameter& param, Vst::ParamValue norm) { return 20. * std::log10 (norm); });
+		if (auto param = parameters.getParameter (asIndex (H2OParam::Bypass)))
+			param->getInfo ().flags |= Vst::ParameterInfo::kIsBypass;
 	}
 
 	tresult PLUGIN_API setParamNormalized (ParamID tag, ParamValue value) override
@@ -80,9 +69,9 @@ struct H2OController final : EditControllerEx1, VST3EditorDelegate, ViewListener
 				string.resize (128);
 				param->toString (param->getNormalized (), string.data ());
 				string = param->getInfo ().title + std::u16string (u": ") + string;
-				auto utf8Str = StringConvert::convert (string);
+				auto asciiStr = vst3utils::copy_utf16_to_ascii (string);
 				for (auto& pd : parameterDisplay)
-					pd->setText (utf8Str.data ());
+					pd->setText (asciiStr.data ());
 			}
 		}
 		return EditControllerEx1::setParamNormalized (tag, value);

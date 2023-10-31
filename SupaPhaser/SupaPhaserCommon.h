@@ -9,10 +9,14 @@ not, see <https://www.gnu.org/licenses/>. */
 
 #pragma once
 
-#include "../vst3/paramdesc.h"
+#include "vst3utils/enum_array.h"
+#include "vst3utils/norm_plain_conversion.h"
+#include "vst3utils/parameter_description.h"
+#include "vst3utils/smooth_value.h"
 
 #include "pluginterfaces/base/funknown.h"
 #include "pluginterfaces/base/ibstream.h"
+#include "pluginterfaces/vst/vsttypes.h"
 #include <array>
 #include <cmath>
 #include <optional>
@@ -25,6 +29,8 @@ Steinberg::FUnknown* createSupaPhaserController (void*);
 
 static DECLARE_UID (SupaPhaserProcessorUID, 0x9584D4AD, 0x5E0F427E, 0x85269845, 0x6D6B4782);
 static DECLARE_UID (SupaPhaserControllerUID, 0x8FEAE068, 0xC124452C, 0xBE86A565, 0x24DD74D0);
+
+using Steinberg::Vst::ParamID;
 
 //------------------------------------------------------------------------
 enum class SupaPhaserParam
@@ -51,15 +57,13 @@ enum class SupaPhaserParam
 
 	Bypass,
 
-	Count,
+	enum_end,
 };
-using SupaPhaserParameters = VST3::EnumArray<VST3::SmoothParameter, SupaPhaserParam>;
+using SupaPhaserParameters =
+	vst3utils::enum_array<vst3utils::smooth_value<double>, SupaPhaserParam>;
 
 //------------------------------------------------------------------------
-inline constexpr size_t asIndex (SupaPhaserParam param)
-{
-	return static_cast<size_t> (param);
-}
+inline constexpr ParamID asIndex (SupaPhaserParam param) { return static_cast<ParamID> (param); }
 
 //------------------------------------------------------------------------
 static const constexpr std::array<const char16_t*, 2> ExtendStrings = {u"small", u"large"};
@@ -68,27 +72,33 @@ static const constexpr std::array<const char16_t*, 2> ExtendStrings = {u"small",
 static const constexpr std::array<const char16_t*, 4> InvertStrings = {
     u"wet 0 / feed 0", u"wet 0 / feed 1", u"wet 1 / feed 0", u"wet 1 / feed 1"};
 
+using vst3utils::param::linear_functions;
+using vst3utils::param::list_description;
+using vst3utils::param::range_description;
+using vst3utils::param::steps_description;
+using vst3utils::param::steps_functions;
+
 //------------------------------------------------------------------------
-static constexpr std::array<VST3::ParamDesc, asIndex (SupaPhaserParam::Count)>
-    supaPhaserParameterDescriptions = {{
-        {u"attack", 0., {VST3::Range {1., 400., 0}}},
-        {u"release", 0.2, {VST3::Range {1., 1000., 0}}},
-        {u"minEnv", 0., {VST3::Range {0., 100., 0, u"%"}}},
-        {u"maxEnv", 1., {VST3::Range {0., 100., 0, u"%"}}},
-        {u"mixture", 0., {VST3::Range {0., 100., 0, u"%"}}},
-        {u"freq", 0.5, {VST3::Range {0., 100., 3}}},
-        {u"minfreq", 0.1, {VST3::Range {0., 100., 0, u"%"}}},
-        {u"maxfreq", 0.8, {VST3::Range {0., 100., 0, u"%"}}},
-        {u"extend", 0., {VST3::StepCount {1}}, ExtendStrings.data ()},
-        {u"stereo", 0.5, {VST3::Range {0., 360., 0}}},
-        {u"nStages", 0.347826, {VST3::StepCount {20, 3}}},
-        {u"distort", 0., {VST3::Range {0., 100., 0}}},
-        {u"feed", 0.4, {VST3::Range {0., 100., 0, u"%"}}},
-        {u"drywet", 0.5, {VST3::Range {-100., 100., 0, u"%"}}},
-        {u"gain", 0.76, {VST3::Range {0., 100., 0}}},
-        {u"invert", 0., {VST3::StepCount {3}}, InvertStrings.data ()},
-        {u"bypass", 0., {VST3::StepCount {1}}, VST3::OnOffStrings.data ()},
-    }};
+static constexpr std::array<vst3utils::param::description, SupaPhaserParameters::count ()>
+	supaPhaserParameterDescriptions = {{
+		{range_description (u"attack", 1., linear_functions<1, 400> (), 0)},
+		{range_description (u"release", 200., linear_functions<1, 1000> (), 0)},
+		{range_description (u"minEnv", 0., linear_functions<0, 100> (), 0, u"%")},
+		{range_description (u"maxEnv", 100., linear_functions<0, 100> (), 0, u"%")},
+		{range_description (u"mixture", 0., linear_functions<0, 100> (), 0, u"%")},
+		{range_description (u"freq", 50., linear_functions<0, 100> (), 3)},
+		{range_description (u"minfreq", 10., linear_functions<0, 100> (), 0, u"%")},
+		{range_description (u"maxfreq", 80., linear_functions<0, 100> (), 0, u"%")},
+		{list_description (u"extend", 0, ExtendStrings)},
+		{range_description (u"stereo", 180., linear_functions<0, 360> (), 0)},
+		{steps_description (u"nStages", 10, steps_functions<20, 3> ())},
+		{range_description (u"distort", 0., linear_functions<0, 100> (), 0)},
+		{range_description (u"feed", 40., linear_functions<0, 100> (), 0, u"%")},
+		{range_description (u"drywet", 0., linear_functions<-100, 100> (), 0, u"%")},
+		{range_description (u"gain", 76, linear_functions<0, 100> (), 0)},
+		{list_description (u"invert", 0, InvertStrings)},
+		{list_description (u"bypass", 0, vst3utils::param::strings_on_off)},
+	}};
 
 //------------------------------------------------------------------------
 struct Invert

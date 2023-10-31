@@ -1,10 +1,14 @@
 
 #pragma once
 
-#include "../vst3/paramdesc.h"
+#include "vst3utils/enum_array.h"
+#include "vst3utils/norm_plain_conversion.h"
+#include "vst3utils/parameter_description.h"
+#include "vst3utils/smooth_value.h"
 
 #include "pluginterfaces/base/funknown.h"
 #include "pluginterfaces/base/ibstream.h"
+#include "pluginterfaces/vst/vsttypes.h"
 #include <array>
 #include <cmath>
 #include <optional>
@@ -17,6 +21,8 @@ Steinberg::FUnknown* createMadshiftaController (void*);
 
 static DECLARE_UID (MadshiftaProcessorUID, 0x7E694D74, 0x488748C4, 0x8CB2519E, 0x3CB835D7);
 static DECLARE_UID (MadshiftaControllerUID, 0x93E1F230, 0xFD094FAB, 0xBDE11FB5, 0x9E4950B8);
+
+using Steinberg::Vst::ParamID;
 
 //------------------------------------------------------------------------
 struct Madshifta
@@ -56,15 +62,12 @@ enum class MadshiftaParam
 
 	Bypass,
 
-	Count
+	enum_end
 };
-using MadshiftaParameters = VST3::EnumArray<VST3::SmoothParameter, MadshiftaParam>;
+using MadshiftaParameters = vst3utils::enum_array<vst3utils::smooth_value<double>, MadshiftaParam>;
 
 //------------------------------------------------------------------------
-inline constexpr size_t asIndex (MadshiftaParam param)
-{
-	return static_cast<size_t> (param);
-}
+inline constexpr ParamID asIndex (MadshiftaParam param) { return static_cast<ParamID> (param); }
 
 //------------------------------------------------------------------------
 static const constexpr std::array<const char16_t*, 2> MidiModeStrings = {u"back", u"hold"};
@@ -87,22 +90,28 @@ static const constexpr std::array<const char16_t*, 128> MidiNoteNameStrings = {
     u"D 8", u"D#8",  u"E 8", u"F 8",  u"F#8", u"G 8", u"G#8",  u"A 8", u"A#8",  u"B 8", u"C 9",
     u"C#9", u"D 9",  u"D#9", u"E 9",  u"F 9", u"F#9", u"G 9"};
 
+using vst3utils::param::linear_functions;
+using vst3utils::param::list_description;
+using vst3utils::param::range_description;
+
 //------------------------------------------------------------------------
-static constexpr std::array<VST3::ParamDesc, asIndex (MadshiftaParam::Count)>
-    madshiftaParameterDescriptions = {{
-        {u"Tune", 0.5, {VST3::Range {Madshifta::TuneMin, Madshifta::TuneMax, 0, u"semitones"}}},
-        {u"FineTune", 0.5, {VST3::Range {-100., 100., 0, u"cents"}}},
-        {u"DelayLen", 0., {VST3::Range {0., 100., 0, u"%"}}},
-        {u"DelayFB", 0., {VST3::Range {0., 100., 0, u"%"}}},
-        {u"Cutoff", 0.98, {VST3::Range {0., 100., 0, u"%"}}},
-        {u"Reso", 0., {VST3::Range {0., 100., 0, u"%"}}},
-        {u"FltType", 0., {VST3::StepCount {1}}, FilterTypeStrings.data ()},
-        {u"OutVol", 1., {VST3::Range {0., 100., 0, u"%"}}},
-        {u"DryWet", 1., {VST3::Range {0., 100., 0, u"%"}}},
-        {u"Root", 0.36, {VST3::StepCount {127}}, MidiNoteNameStrings.data ()},
-        {u"MidiMode", 0., {VST3::StepCount {1}}, MidiModeStrings.data ()},
-        {u"bypass", 0., {VST3::StepCount {1}}, VST3::OnOffStrings.data ()},
-    }};
+static constexpr std::array<vst3utils::param::description, MadshiftaParameters::count ()>
+	madshiftaParameterDescriptions = {{
+		{range_description (u"Tune", 0.,
+							linear_functions<Madshifta::TuneMin, Madshifta::TuneMax> (), 0,
+							u"semitones")},
+		{range_description (u"FineTune", 0., linear_functions<-100, 100> (), 0, u"cents")},
+		{range_description (u"DelayLen", 0., linear_functions<0, 100> (), 0, u"%")},
+		{range_description (u"DelayFB", 0., linear_functions<0, 100> (), 0, u"%")},
+		{range_description (u"Cutoff", 98., linear_functions<0, 100> (), 0, u"%")},
+		{range_description (u"Reso", 0., linear_functions<0, 100> (), 0, u"%")},
+		{list_description (u"FltType", 0., FilterTypeStrings)},
+		{range_description (u"OutVol", 100., linear_functions<0, 100> (), 0, u"%")},
+		{range_description (u"DryWet", 100., linear_functions<0, 100> (), 0, u"%")},
+		{list_description (u"Root", 48, MidiNoteNameStrings)},
+		{list_description (u"MidiMode", 0, MidiModeStrings)},
+		{list_description (u"bypass", 0, vst3utils::param::strings_on_off)},
+	}};
 
 std::optional<MadshiftaParameters> loadMadshiftaState (Steinberg::IBStream* stream);
 bool saveMadshiftaState (const MadshiftaParameters& parameter, Steinberg::IBStream* stream);

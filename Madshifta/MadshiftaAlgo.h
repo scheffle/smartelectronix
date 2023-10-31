@@ -1,6 +1,7 @@
 #pragma once
 
 #include "MadshiftaCommon.h"
+#include <cassert>
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {
@@ -37,7 +38,7 @@ struct MadshiftaAlgo : Madshifta
 		if (notecount == 1)
 			oldtune = parameters[MadshiftaParam::Tune];
 		auto s = (FloatT) (pitch - root) / (FloatT) (TuneMax - TuneMin) + 0.5f;
-		parameters[MadshiftaParam::Tune].setValue (s);
+		parameters[MadshiftaParam::Tune].set (s);
 	}
 
 	void noteOff (uint8_t pitch)
@@ -47,7 +48,7 @@ struct MadshiftaAlgo : Madshifta
 		{
 			notecount = 0;
 			if (parameters[MadshiftaParam::MMode] < 0.5f)
-				parameters[MadshiftaParam::Tune].setValue (oldtune);
+				parameters[MadshiftaParam::Tune].set (oldtune);
 		}
 	}
 

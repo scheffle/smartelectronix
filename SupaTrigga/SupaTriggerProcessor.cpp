@@ -20,13 +20,13 @@ struct SupaTriggerProcessor final : AudioEffect
 	{
 		setControllerClass (SupaTriggerControllerUID);
 		for (auto index = 0u; index < parameter.size (); ++index)
-			parameter[index].setValue (supaTriggaParameterDescriptions[index].defaultNormalized);
+			parameter[index].set (supaTriggaParameterDescriptions[index].default_normalized);
 
 		processContextRequirements.needBarPositionMusic ()
-		    .needProjectTimeMusic ()
-		    .needTempo ()
-		    .needTimeSignature ()
-		    .needTransportState ();
+			.needProjectTimeMusic ()
+			.needTempo ()
+			.needTimeSignature ()
+			.needTransportState ();
 	}
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
@@ -99,7 +99,7 @@ struct SupaTriggerProcessor final : AudioEffect
 				int32 sampleOffset;
 				int32 numPoints = paramQueue->getPointCount ();
 				if (paramQueue->getPoint (numPoints - 1, sampleOffset, value) == kResultTrue)
-					parameter[paramQueue->getParameterId ()].setValue (value);
+					parameter[paramQueue->getParameterId ()].set (value);
 			}
 		}
 	}
