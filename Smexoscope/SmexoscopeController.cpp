@@ -71,6 +71,7 @@ struct WaveDisplayView : CView
 		CPoint offset (38, 16);
 
 		pContext->setDrawMode (CDrawMode (kAntiAliasing));
+		pContext->setLineWidth (1.);
 
 		// trig-line
 		auto triggerType = getTriggerType ();

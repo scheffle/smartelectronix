@@ -149,8 +149,8 @@
 							"custom-view-name": "Wave Display",
 							"mouse-enabled": "true",
 							"opacity": "1",
-							"origin": "40, 20",
-							"size": "620, 260",
+							"origin": "37, 20",
+							"size": "632, 267",
 							"transparent": "false",
 							"wants-focus": "false"
 						}
