@@ -1,0 +1,505 @@
+
+#include "SmexoscopeCommon.h"
+#include "base/source/fstreamer.h"
+#include "public.sdk/source/vst/utility/dataexchange.h"
+#include "public.sdk/source/vst/utility/stringconvert.h"
+#include "public.sdk/source/vst/vsteditcontroller.h"
+#include "pluginterfaces/base/funknownimpl.h"
+#include "vst3utils/parameter.h"
+#include "vst3utils/string_conversion.h"
+#include "vstgui/lib/controls/ctextlabel.h"
+#include "vstgui/lib/iviewlistener.h"
+#include "vstgui/plugin-bindings/vst3editor.h"
+#include "vstgui/uidescription/uiattributes.h"
+
+//------------------------------------------------------------------------
+namespace SmartElectronix {
+
+using namespace Steinberg;
+using namespace Steinberg::Vst;
+using namespace VSTGUI;
+
+static constexpr auto MAX_FLOAT = 150000.f;
+
+static constexpr auto BACK_WIDTH = 825;
+static constexpr auto BACK_HEIGHT = 300;
+
+static constexpr auto OSC_WIDTH = 627;
+static constexpr auto OSC_HEIGHT = 269;
+
+enum class TriggerType
+{
+	Free = 0,
+	Rising,
+	Falling,
+	Internal,
+};
+
+//------------------------------------------------------------------------
+struct WaveDisplayView : CView
+{
+	WaveDisplayView (ParameterContainer& parameters, const PointList& copy, const PointList& peaks)
+	: CView ({}), parameters (parameters), copy (copy), peaks (peaks)
+	{
+	}
+
+	ParamValue getParamValue (SmexoscopeParam param)
+	{
+		if (auto paramObj = parameters.getParameter (asIndex (param)))
+		{
+			return paramObj->getNormalized ();
+		}
+		return 0.;
+	}
+
+	ParamValue getPlainParamValue (SmexoscopeParam param)
+	{
+		if (auto paramObj = parameters.getParameter (asIndex (param)))
+		{
+			return paramObj->toPlain (paramObj->getNormalized ());
+		}
+		return 0.;
+	}
+
+	TriggerType getTriggerType ()
+	{
+		return static_cast<TriggerType> (getPlainParamValue (SmexoscopeParam::TriggerType));
+	}
+
+	void draw (CDrawContext* pContext) override
+	{
+		CPoint offset (38, 16);
+
+		pContext->setDrawMode (CDrawMode (kAntiAliasing));
+
+		// trig-line
+		auto triggerType = getTriggerType ();
+
+		if (triggerType == TriggerType::Rising || triggerType == TriggerType::Falling)
+		{
+			int32_t y = 1 + (int32_t)((1.f - getParamValue (SmexoscopeParam::TriggerLevel)) *
+									  (getViewSize ().getHeight () - 2));
+
+			CColor grey (229, 229, 229);
+			pContext->setFrameColor (grey);
+			pContext->drawLine (CPoint (0, y).offset (offset),
+								CPoint (getViewSize ().getWidth () - 1, y).offset (offset));
+		}
+
+		// zero-line
+		CColor orange (179, 111, 56);
+		pContext->setFrameColor (orange);
+		pContext->drawLine (
+			CPoint (0, getViewSize ().getHeight () * 0.5 - 1).offset (offset),
+			CPoint (getViewSize ().getWidth () - 1, getViewSize ().getHeight () * 0.5 - 1)
+				.offset (offset));
+
+		// waveform
+		const auto& points = (getParamValue (SmexoscopeParam::SyncDraw) > 0.5f) ? copy : peaks;
+		double counterSpeedInverse =
+			pow (10.f, getParamValue (SmexoscopeParam::TimeWindow) * 5.f - 1.5);
+
+		if (counterSpeedInverse < 1.0) // draw interpolated lines!
+		{
+			CColor blue (64, 148, 172);
+			pContext->setFrameColor (blue);
+
+			double phase = counterSpeedInverse;
+			double dphase = counterSpeedInverse;
+
+			double prevxi = points[0].x;
+			double prevyi = points[0].y;
+
+			for (int32_t i = 1; i < getViewSize ().getWidth () - 1; i++)
+			{
+				int32_t index = (int32_t)phase;
+				double alpha = phase - (double)index;
+
+				double xi = i;
+				double yi = (1.0 - alpha) * points[index * 2].y + alpha * points[(index + 1) * 2].y;
+
+				pContext->drawLine (CPoint (prevxi, prevyi).offset (offset),
+									CPoint (xi, yi).offset (offset));
+				prevxi = xi;
+				prevyi = yi;
+
+				phase += dphase;
+			}
+		}
+		else
+		{
+			CColor grey (118, 118, 118);
+			pContext->setFrameColor (grey);
+
+			CPoint p1, p2;
+			for (unsigned int i = 0; i < points.size () - 1; i++)
+			{
+				p1 = points[i];
+				p2 = points[i + 1];
+				pContext->drawLine (p1.offset (offset), p2.offset (offset));
+			}
+		}
+	}
+
+private:
+	ParameterContainer& parameters;
+	const PointList& copy;
+	const PointList& peaks;
+};
+
+//------------------------------------------------------------------------
+struct SmexoscopeController final
+: U::Extends<EditControllerEx1, U::Directly<IDataExchangeReceiver>>,
+  VST3EditorDelegate,
+  ViewListenerAdapter
+{
+	using Parameter = vst3utils::parameter;
+
+	tresult PLUGIN_API initialize (FUnknown* context) override
+	{
+		auto result = EditControllerEx1::initialize (context);
+		if (result != kResultTrue)
+			return result;
+
+		createParameters ();
+
+		CPoint tmp;
+		for (auto j = 0; j < OSC_WIDTH * 2; j += 2)
+		{
+			tmp.x = j / 2;
+			tmp.y = OSC_HEIGHT * 0.5 - 1;
+			peaks.push_back (tmp);
+			peaks.push_back (tmp);
+
+			tmp.x = j / 2;
+			tmp.y = OSC_HEIGHT * 0.5 - 1;
+			copy.push_back (tmp);
+			copy.push_back (tmp);
+		}
+
+		return kResultTrue;
+	}
+	tresult PLUGIN_API terminate () override { return EditControllerEx1::terminate (); }
+
+	tresult PLUGIN_API setComponentState (IBStream* state) override
+	{
+		if (auto params = loadSmexoscopeState (state))
+		{
+			for (auto i = 0; i < SmexoscopeParameters::count (); ++i)
+			{
+				if (auto param = parameters.getParameter (i))
+					param->setNormalized (params->at (i));
+			}
+			return kResultTrue;
+		}
+		return kInternalError;
+	}
+
+	void createParameters ()
+	{
+		for (auto pid = 0u; pid < SmexoscopeParameters::count (); ++pid)
+		{
+			auto param = new Parameter (pid, smexoscopeParameterDescriptions[pid]);
+			parameters.addParameter (param);
+		}
+		if (auto param = parameters.getParameter (asIndex (SmexoscopeParam::Bypass)))
+			param->getInfo ().flags |= Vst::ParameterInfo::kIsBypass;
+	}
+
+	tresult PLUGIN_API setParamNormalized (ParamID tag, ParamValue value) override
+	{
+		triggerRedrawWaveDisplay ();
+		return EditControllerEx1::setParamNormalized (tag, value);
+	}
+
+	tresult PLUGIN_API notify (IMessage* message) override
+	{
+		dataExchange.onMessage (message);
+		return kResultTrue;
+	}
+
+	void PLUGIN_API queueOpened (DataExchangeUserContextID userContextID, uint32 blockSize,
+								 TBool& dispatchOnBackgroundThread) override
+	{
+		dispatchOnBackgroundThread = false;
+	}
+	void PLUGIN_API queueClosed (DataExchangeUserContextID userContextID) override {}
+
+	void PLUGIN_API onDataExchangeBlocksReceived (DataExchangeUserContextID userContextID,
+												  uint32 numBlocks, DataExchangeBlock* blocks,
+												  TBool onBackgroundThread) override
+	{
+		for (auto blockIndex = 0u; blockIndex < numBlocks; ++blockIndex)
+		{
+			if (auto data = reinterpret_cast<SmexoscopeExchangeData*> (blocks[blockIndex].data))
+				processData (*data);
+		}
+	}
+
+	ParamValue getParamValue (SmexoscopeParam param)
+	{
+		if (auto paramObj = getParameterObject (asIndex (param)))
+		{
+			return paramObj->getNormalized ();
+		}
+		return 0.;
+	}
+
+	ParamValue getPlainParamValue (SmexoscopeParam param)
+	{
+		if (auto paramObj = parameters.getParameter (asIndex (param)))
+		{
+			return paramObj->toPlain (paramObj->getNormalized ());
+		}
+		return 0.;
+	}
+
+	TriggerType getTriggerType ()
+	{
+		return static_cast<TriggerType> (getPlainParamValue (SmexoscopeParam::TriggerType));
+	}
+
+	void processData (SmexoscopeExchangeData& data)
+	{
+		float* samples = data.samples;
+
+		// some simple parameter mappings...
+		float gain = powf (10.f, getParamValue (SmexoscopeParam::AmpWindow) * 6.f - 3.f);
+		float triggerLevel = (getParamValue (SmexoscopeParam::TriggerLevel) * 2.f - 1.f);
+		auto triggerType = getTriggerType ();
+		int32_t triggerLimit = (int32_t)(pow (10.f, getParamValue (SmexoscopeParam::TriggerLimit) *
+														4.f)); // [0=>1 1=>10000
+		double triggerSpeed = pow (10.0, 2.5 * getParamValue (SmexoscopeParam::TriggerSpeed) - 5.0);
+		double counterSpeed =
+			pow (10.f, -getParamValue (SmexoscopeParam::TimeWindow) * 5.f + 1.5); // [0=>10 1=>0.001
+		double R = 1.0 - 250.0 / data.sampleRate;
+		bool dcOn = getParamValue (SmexoscopeParam::DCKill) > 0.5f;
+
+		for (int32_t i = 0; i < data.numSamples; i++)
+		{
+			// DC filter...
+			intern.dcKill = samples[i] - intern.dcFilterTemp + R * intern.dcKill;
+
+			intern.dcFilterTemp = samples[i];
+
+			if (std::abs (intern.dcKill) < 1e-10)
+				intern.dcKill = 0.f;
+
+			// Gain
+			float sample = dcOn ? (float)intern.dcKill : samples[i];
+			sample = std::clamp (sample * gain, -1.f, 1.f);
+
+			// triggers
+
+			bool trigger = false;
+
+			switch (triggerType)
+			{
+				case TriggerType::Internal:
+				{
+					// internal oscillator, nothing fancy
+					intern.triggerPhase += triggerSpeed;
+					if (intern.triggerPhase >= 1.0)
+					{
+						intern.triggerPhase -= 1.0;
+						trigger = true;
+					}
+					break;
+				}
+				case TriggerType::Rising:
+				{
+					// trigger on a rising edge
+					if (sample >= triggerLevel && intern.previousSample < triggerLevel)
+						trigger = true;
+					break;
+				}
+				case TriggerType::Falling:
+				{
+					// trigger on a falling edge
+					if (sample <= triggerLevel && intern.previousSample > triggerLevel)
+						trigger = true;
+					break;
+				}
+				case TriggerType::Free:
+				{
+					// trigger when we've run out of the screen area :-)
+					if (intern.index >= OSC_WIDTH)
+						trigger = true;
+					break;
+				}
+			}
+
+			// if there's a retrigger, but too fast, kill it
+			intern.triggerLimitPhase++;
+			if (trigger && intern.triggerLimitPhase < triggerLimit &&
+				triggerType != TriggerType::Free && triggerType != TriggerType::Internal)
+				trigger = false;
+
+			// @ trigger
+			if (trigger)
+			{
+				uint32_t j;
+
+				// zero peaks after the last one
+				for (j = intern.index * 2; j < OSC_WIDTH * 2; j += 2)
+					peaks[j].y = peaks[j + 1].y = OSC_HEIGHT * 0.5 - 1;
+
+				// copy to a buffer for drawing!
+				for (j = 0; j < OSC_WIDTH * 2; j++)
+					copy[j].y = peaks[j].y;
+
+				// reset everything
+				intern.index = 0;
+				intern.counter = 1.0;
+				intern.max = -MAX_FLOAT;
+				intern.min = MAX_FLOAT;
+				intern.triggerLimitPhase = 0;
+			}
+
+			// @ sample
+			if (sample > intern.max)
+			{
+				intern.max = sample;
+				intern.lastIsMax = true;
+			}
+
+			if (sample < intern.min)
+			{
+				intern.min = sample;
+				intern.lastIsMax = false;
+			}
+
+			intern.counter += counterSpeed;
+
+			// @ counter
+			// the counter keeps track of how many samples/pixel we have
+			if (intern.counter >= 1.0)
+			{
+				if (intern.index < OSC_WIDTH)
+				{
+					// scale here, better than in the graphics thread :-)
+					double max_Y = (OSC_HEIGHT * 0.5 - intern.max * 0.5 * OSC_HEIGHT) - 1.0;
+					double min_Y = (OSC_HEIGHT * 0.5 - intern.min * 0.5 * OSC_HEIGHT) - 1.0;
+
+					// thanks to David @ Plogue for this interesting hint!
+					peaks[(intern.index << 1)].y = intern.lastIsMax ? min_Y : max_Y;
+					peaks[(intern.index << 1) + 1].y = intern.lastIsMax ? max_Y : min_Y;
+
+					intern.index++;
+				}
+
+				intern.max = -MAX_FLOAT;
+				intern.min = MAX_FLOAT;
+
+				// counter = counter - (int32_t)counter;
+				intern.counter -= 1.0;
+			}
+
+			// store for edge-triggers !
+			intern.previousSample = sample;
+		}
+		triggerRedrawWaveDisplay ();
+	}
+
+	void triggerRedrawWaveDisplay ()
+	{
+		std::for_each (waveDisplays.begin (), waveDisplays.end (),
+					   [] (auto& display) { display->invalid (); });
+	}
+
+	IPlugView* createView (FIDString name) override
+	{
+		return new VSTGUI::VST3Editor (this, "Smexoscope", "Smexoscope.uidesc");
+	}
+
+	CView* createCustomView (UTF8StringPtr name, const UIAttributes& attributes,
+							 const IUIDescription* description, VST3Editor* editor) override
+	{
+		if (std::string_view (name) == "Wave Display")
+		{
+			auto display = new WaveDisplayView (parameters, copy, peaks);
+			waveDisplays.emplace_back (display);
+			display->registerViewListener (this);
+			return display;
+		}
+		return nullptr;
+	}
+
+	void viewWillDelete (CView* view) override
+	{
+		view->unregisterViewListener (this);
+		auto it = std::find (waveDisplays.begin (), waveDisplays.end (), view);
+		if (it != waveDisplays.end ())
+			waveDisplays.erase (it);
+	}
+
+	using WaveDisplayList = std::vector<WaveDisplayView*>;
+
+	struct Internal
+	{
+		bool lastIsMax {};
+		int32_t triggerLimitPhase {};
+		int32_t index {};
+		float max {}, min {}, maxR {}, minR {};
+		float previousSample {};
+		double triggerPhase {};
+		double dcKill {}, dcFilterTemp {};
+		double counter {};
+	};
+	Internal intern;
+
+	PointList copy;
+	PointList peaks;
+
+	WaveDisplayList waveDisplays;
+
+	DataExchangeReceiverHandler dataExchange {this};
+};
+
+//------------------------------------------------------------------------
+FUnknown* createSmexoscopeController (void*)
+{
+	auto instance = new SmexoscopeController ();
+	return instance->unknownCast ();
+}
+
+//------------------------------------------------------------------------
+static constexpr int32 stateID = 'h2o ';
+static constexpr int32 stateVersion = 1;
+
+//------------------------------------------------------------------------
+std::optional<SmexoscopeParameters> loadSmexoscopeState (Steinberg::IBStream* stream)
+{
+	IBStreamer s (stream, kLittleEndian);
+	int32 id;
+	if (!s.readInt32 (id) || id != stateID)
+		return {};
+	int32 version;
+	if (!s.readInt32 (version) || version > stateVersion) // future build?
+		return {};
+	SmexoscopeParameters result;
+	for (auto& p : result)
+	{
+		double value;
+		if (!s.readDouble (value))
+			return {};
+		p = value;
+	}
+	return {result};
+}
+
+//------------------------------------------------------------------------
+bool saveSmexoscopeState (const SmexoscopeParameters& parameter, Steinberg::IBStream* stream)
+{
+	IBStreamer s (stream, kLittleEndian);
+	s.writeInt32 (stateID);
+	s.writeInt32 (stateVersion);
+	for (const auto& p : parameter)
+	{
+		s.writeDouble (p);
+	}
+	return true;
+}
+
+//------------------------------------------------------------------------
+} // SmartElectronix

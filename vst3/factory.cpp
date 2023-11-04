@@ -15,6 +15,7 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "../CrazyIvan/CrazyIvanCommon.h"
 #include "../H2O/H2OCommon.h"
 #include "../Madshifta/MadshiftaCommon.h"
+#include "../Smexoscope/SmexoscopeCommon.h"
 #include "../SupaPhaser/SupaPhaserCommon.h"
 #include "../SupaTrigga/SupaTriggerCommon.h"
 
@@ -24,7 +25,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 
 //------------------------------------------------------------------------
-BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 14)
+BEGIN_FACTORY_DEF ("Smartelectronix", "http://", "email:", 16)
 
 //------------------------------------------------------------------------
 DEF_CLASS (SmartElectronix::SupaPhaserProcessorUID, PClassInfo::kManyInstances,
@@ -88,6 +89,15 @@ DEF_CLASS (SmartElectronix::BouncyProcessorUID, PClassInfo::kManyInstances,
 DEF_CLASS (SmartElectronix::BouncyControllerUID, PClassInfo::kManyInstances,
 		   kVstComponentControllerClass, "Bouncy", Vst::kDistributable, "", "1.0.0",
 		   kVstVersionString, SmartElectronix::createBouncyController, nullptr)
+
+//------------------------------------------------------------------------
+DEF_CLASS (SmartElectronix::SmexoscopeProcessorUID, PClassInfo::kManyInstances,
+		   kVstAudioEffectClass, "s(M)exoscope", Vst::kDistributable, Vst::PlugType::kFxDelay,
+		   "1.0.0", kVstVersionString, SmartElectronix::createSmexoscopeProcessor, nullptr)
+
+DEF_CLASS (SmartElectronix::SmexoscopeControllerUID, PClassInfo::kManyInstances,
+		   kVstComponentControllerClass, "s(M)exoscope", Vst::kDistributable, "", "1.0.0",
+		   kVstVersionString, SmartElectronix::createSmexoscopeController, nullptr)
 
 //------------------------------------------------------------------------
 END_FACTORY

@@ -32,6 +32,7 @@ add_subdirectory(CrazyIvan)
 add_subdirectory(Cyanide2)
 add_subdirectory(H2O)
 add_subdirectory(Madshifta)
+add_subdirectory(Smexoscope)
 add_subdirectory(SupaPhaser)
 add_subdirectory(SupaTrigga)
 
@@ -45,6 +46,7 @@ smtg_target_add_plugin_resources(Bram-Smartelectronix
 		"Madshifta/Madshifta.uidesc"
 		"H2O/H2O.uidesc"
 		"Cyanide2/Cyanide.uidesc"
+		"Smexoscope/Smexoscope.uidesc"
 )
 
 smtg_target_add_plugin_resources(Bram-Smartelectronix
@@ -68,6 +70,7 @@ target_link_libraries(Bram-Smartelectronix PRIVATE
 	CrazyIvan
 	H2O
 	Madshifta
+	Smexoscope
 	SupaPhaser
 	SupaTrigga
 )
