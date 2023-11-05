@@ -41,8 +41,13 @@ struct WaveDisplayView : CView
 	static constexpr const CPoint mouseOutsidePos = {-1., -1.};
 
 	WaveDisplayView (ParameterContainer& parameters, const PointList& copy, const PointList& peaks,
-					 const double& sampleRate)
-	: CView ({}), parameters (parameters), copy (copy), peaks (peaks), sampleRate (sampleRate)
+					 const double& sampleRate, const int32_t& writePos)
+	: CView ({})
+	, parameters (parameters)
+	, copy (copy)
+	, peaks (peaks)
+	, sampleRate (sampleRate)
+	, writePos (writePos)
 	{
 	}
 
@@ -133,15 +138,38 @@ struct WaveDisplayView : CView
 		}
 		else
 		{
-			CColor grey (118, 118, 118);
-			pContext->setFrameColor (grey);
-
+			pContext->setFrameColor (MakeCColor (52, 120, 246, 50));
 			CPoint p1, p2;
+			for (auto i = 0u; i < points.size () - 1; i++)
+			{
+				p1 = points[i];
+				p2 = p1;
+				p1.y -= 2.;
+				p2.y += 2.;
+				pContext->drawLine (p1.offset (offset), p2.offset (offset));
+			}
+
+			pContext->setFrameColor (MakeCColor (118, 118, 118));
+			pContext->setLineWidth (1.);
 			for (auto i = 0u; i < points.size () - 1; i++)
 			{
 				p1 = points[i];
 				p2 = points[i + 1];
 				pContext->drawLine (p1.offset (offset), p2.offset (offset));
+			}
+			if (getParamValue (SmexoscopeParam::SyncDraw) < 0.5)
+			{
+				CColor writePosColor (52, 120, 246, 180);
+				pContext->setFillColor (writePosColor);
+				CRect r (points[writePos].x, points[writePos].y, points[writePos].x,
+						 points[writePos].y);
+				r.extend (3., 3.);
+				r.offset (offset);
+				for (auto i = 0; i < 2; ++i)
+				{
+					pContext->drawEllipse (r, kDrawFilled);
+					r.inset (1., 1.);
+				}
 			}
 		}
 		if (currentMousePos == mouseOutsidePos)
@@ -176,7 +204,7 @@ struct WaveDisplayView : CView
 		pContext->drawString (text, textRect, kLeftText, true);
 		textRect.offset (0, lineSize);
 
-		snprintf (text, std::size (text), "y = %.5f dB", cf_lin2db (fabsf (y)));
+		snprintf (text, std::size (text), "y = %.5f dB", cf_lin2db (std::abs (y)));
 		pContext->drawString (text, textRect, kLeftText, true);
 		textRect.offset (0, lineSize * 2);
 
@@ -203,13 +231,23 @@ struct WaveDisplayView : CView
 	void onMouseMoveEvent (MouseMoveEvent& event) override
 	{
 		currentMousePos = event.mousePosition;
-		invalid ();
+		if (event.timestamp - mouseMoveEventTimestamp > 16)
+		{
+			invalid ();
+			mouseMoveEventTimestamp = event.timestamp;
+		}
 	}
 
 	void onMouseEnterEvent (MouseEnterEvent& event) override
 	{
 		if (auto frame = getFrame ())
+		{
+#if VSTGUI_NEWER_THAN(4, 13)
+			frame->setCursor (CCursorType::kCursorCrosshair);
+#else
 			frame->setCursor (CCursorType::kCursorIBeam);
+#endif
+		}
 	}
 
 	void onMouseExitEvent (MouseExitEvent& event) override
@@ -221,18 +259,21 @@ struct WaveDisplayView : CView
 	}
 
 private:
-	inline float cf_lin2db (float lin)
+	template<typename T>
+	inline T cf_lin2db (T lin)
 	{
 		if (lin < 9e-51)
-			return -1000.f; /* prevent invalid operation */
-		return 20.f * log10f (lin);
+			return -1000.; /* prevent invalid operation */
+		return 20. * std::log10 (lin);
 	}
 
 	ParameterContainer& parameters;
 	const PointList& copy;
 	const PointList& peaks;
 	const double& sampleRate;
+	const int32_t& writePos;
 	CPoint currentMousePos {mouseOutsidePos};
+	uint64_t mouseMoveEventTimestamp {};
 };
 
 //------------------------------------------------------------------------
@@ -488,6 +529,9 @@ struct SmexoscopeController final
 			// store for edge-triggers !
 			intern.previousSample = sample;
 		}
+		writePos = (intern.index * 2) - 1;
+		if (writePos < 0)
+			writePos = OSC_WIDTH * 2;
 		triggerRedrawWaveDisplay ();
 	}
 
@@ -507,7 +551,7 @@ struct SmexoscopeController final
 	{
 		if (std::string_view (name) == "Wave Display")
 		{
-			auto display = new WaveDisplayView (parameters, copy, peaks, sampleRate);
+			auto display = new WaveDisplayView (parameters, copy, peaks, sampleRate, writePos);
 			waveDisplays.emplace_back (display);
 			display->registerViewListener (this);
 			return display;
@@ -541,6 +585,7 @@ struct SmexoscopeController final
 	PointList copy;
 	PointList peaks;
 	double sampleRate {44100.};
+	int32_t writePos {};
 
 	WaveDisplayList waveDisplays;
 
