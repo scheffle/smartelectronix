@@ -38,8 +38,11 @@ enum class TriggerType
 //------------------------------------------------------------------------
 struct WaveDisplayView : CView
 {
-	WaveDisplayView (ParameterContainer& parameters, const PointList& copy, const PointList& peaks)
-	: CView ({}), parameters (parameters), copy (copy), peaks (peaks)
+	static constexpr const CPoint mouseOutsidePos = {-1., -1.};
+
+	WaveDisplayView (ParameterContainer& parameters, const PointList& copy, const PointList& peaks,
+					 const double& sampleRate)
+	: CView ({}), parameters (parameters), copy (copy), peaks (peaks), sampleRate (sampleRate)
 	{
 	}
 
@@ -69,9 +72,9 @@ struct WaveDisplayView : CView
 	void draw (CDrawContext* pContext) override
 	{
 		CPoint offset (38, 16);
-
+		auto hairlineSize = pContext->getHairlineSize ();
 		pContext->setDrawMode (CDrawMode (kAntiAliasing));
-		pContext->setLineWidth (1.);
+		pContext->setLineWidth (hairlineSize);
 
 		// trig-line
 		auto triggerType = getTriggerType ();
@@ -98,8 +101,9 @@ struct WaveDisplayView : CView
 		// waveform
 		const auto& points = (getParamValue (SmexoscopeParam::SyncDraw) > 0.5f) ? copy : peaks;
 		double counterSpeedInverse =
-			pow (10.f, getParamValue (SmexoscopeParam::TimeWindow) * 5.f - 1.5);
+			std::pow (10.f, getParamValue (SmexoscopeParam::TimeWindow) * 5.f - 1.5);
 
+		pContext->setLineWidth (1.);
 		if (counterSpeedInverse < 1.0) // draw interpolated lines!
 		{
 			CColor blue (64, 148, 172);
@@ -133,19 +137,102 @@ struct WaveDisplayView : CView
 			pContext->setFrameColor (grey);
 
 			CPoint p1, p2;
-			for (unsigned int i = 0; i < points.size () - 1; i++)
+			for (auto i = 0u; i < points.size () - 1; i++)
 			{
 				p1 = points[i];
 				p2 = points[i + 1];
 				pContext->drawLine (p1.offset (offset), p2.offset (offset));
 			}
 		}
+		if (currentMousePos == mouseOutsidePos)
+			return;
+
+		CPoint whereOffset = currentMousePos;
+		whereOffset.offsetInverse (offset);
+
+		pContext->setLineWidth (hairlineSize);
+		pContext->drawLine (CPoint (0, whereOffset.y).offset (offset),
+							CPoint (getViewSize ().getWidth () - 1, whereOffset.y).offset (offset));
+		pContext->drawLine (
+			CPoint (whereOffset.x, 0).offset (offset),
+			CPoint (whereOffset.x, getViewSize ().getHeight () - 1).offset (offset));
+
+		double gain = std::pow (10., getParamValue (SmexoscopeParam::AmpWindow) * 6. - 3.);
+		double y = (-2. * (whereOffset.y + 1.) / (double)OSC_HEIGHT + 1.) / gain;
+		double x = whereOffset.x * counterSpeedInverse;
+		char text[256];
+
+		CCoord lineSize = 10.;
+
+		CColor color (179, 111, 56);
+
+		pContext->setFontColor (color);
+		pContext->setFont (kNormalFontSmaller);
+
+		CRect textRect (512, 10, 652, 10 + lineSize);
+		textRect.offset (offset);
+
+		snprintf (text, std::size (text), "y = %.5f", y);
+		pContext->drawString (text, textRect, kLeftText, true);
+		textRect.offset (0, lineSize);
+
+		snprintf (text, std::size (text), "y = %.5f dB", cf_lin2db (fabsf (y)));
+		pContext->drawString (text, textRect, kLeftText, true);
+		textRect.offset (0, lineSize * 2);
+
+		snprintf (text, std::size (text), "x = %.2f samples", x);
+		pContext->drawString (text, textRect, kLeftText, true);
+		textRect.offset (0, lineSize);
+
+		snprintf (text, std::size (text), "x = %.5f seconds", x / sampleRate);
+		pContext->drawString (text, textRect, kLeftText, true);
+		textRect.offset (0, lineSize);
+
+		snprintf (text, std::size (text), "x = %.5f ms", 1000.f * x / sampleRate);
+		pContext->drawString (text, textRect, kLeftText, true);
+		textRect.offset (0, lineSize);
+
+		if (x == 0)
+			snprintf (text, std::size (text), "x = infinite Hz");
+		else
+			snprintf (text, std::size (text), "x = %.3f Hz", sampleRate / x);
+
+		pContext->drawString (text, textRect, kLeftText, true);
+	}
+
+	void onMouseMoveEvent (MouseMoveEvent& event) override
+	{
+		currentMousePos = event.mousePosition;
+		invalid ();
+	}
+
+	void onMouseEnterEvent (MouseEnterEvent& event) override
+	{
+		if (auto frame = getFrame ())
+			frame->setCursor (CCursorType::kCursorIBeam);
+	}
+
+	void onMouseExitEvent (MouseExitEvent& event) override
+	{
+		if (auto frame = getFrame ())
+			frame->setCursor (CCursorType::kCursorDefault);
+		currentMousePos = mouseOutsidePos;
+		invalid ();
 	}
 
 private:
+	inline float cf_lin2db (float lin)
+	{
+		if (lin < 9e-51)
+			return -1000.f; /* prevent invalid operation */
+		return 20.f * log10f (lin);
+	}
+
 	ParameterContainer& parameters;
 	const PointList& copy;
 	const PointList& peaks;
+	const double& sampleRate;
+	CPoint currentMousePos {mouseOutsidePos};
 };
 
 //------------------------------------------------------------------------
@@ -262,6 +349,8 @@ struct SmexoscopeController final
 
 	void processData (SmexoscopeExchangeData& data)
 	{
+		sampleRate = data.sampleRate;
+
 		float* samples = data.samples;
 
 		// some simple parameter mappings...
@@ -418,7 +507,7 @@ struct SmexoscopeController final
 	{
 		if (std::string_view (name) == "Wave Display")
 		{
-			auto display = new WaveDisplayView (parameters, copy, peaks);
+			auto display = new WaveDisplayView (parameters, copy, peaks, sampleRate);
 			waveDisplays.emplace_back (display);
 			display->registerViewListener (this);
 			return display;
@@ -451,6 +540,7 @@ struct SmexoscopeController final
 
 	PointList copy;
 	PointList peaks;
+	double sampleRate {44100.};
 
 	WaveDisplayList waveDisplays;
 

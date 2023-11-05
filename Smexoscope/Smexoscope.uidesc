@@ -149,8 +149,8 @@
 							"custom-view-name": "Wave Display",
 							"mouse-enabled": "true",
 							"opacity": "1",
-							"origin": "37, 20",
-							"size": "632, 267",
+							"origin": "38, 16",
+							"size": "627, 269",
 							"transparent": "false",
 							"wants-focus": "false"
 						}
@@ -537,9 +537,9 @@
 							"mouse-enabled": "true",
 							"opacity": "1",
 							"orientation": "vertical",
-							"origin": "10, 10",
+							"origin": "11, 13",
 							"reverse-orientation": "false",
-							"size": "15, 280",
+							"size": "15, 277",
 							"transparent": "false",
 							"wants-focus": "true",
 							"wheel-inc-value": "0.1",
