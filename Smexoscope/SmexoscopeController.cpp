@@ -150,7 +150,6 @@ struct WaveDisplayView : CView
 			}
 
 			pContext->setFrameColor (MakeCColor (118, 118, 118));
-			pContext->setLineWidth (1.);
 			for (auto i = 0u; i < points.size () - 1; i++)
 			{
 				p1 = points[i];
@@ -333,6 +332,30 @@ struct SmexoscopeController final
 		}
 		if (auto param = parameters.getParameter (asIndex (SmexoscopeParam::Bypass)))
 			param->getInfo ().flags |= Vst::ParameterInfo::kIsBypass;
+		if (auto param = static_cast<Parameter*> (
+				parameters.getParameter (asIndex (SmexoscopeParam::TriggerSpeed))))
+		{
+			param->set_custom_to_plain_func (
+				[this] (const auto&, auto norm) { return std::pow (10.0, 2.5 * norm - 5.0) * sampleRate; });
+		}
+		if (auto param = static_cast<Parameter*> (
+				parameters.getParameter (asIndex (SmexoscopeParam::TriggerLimit))))
+		{
+			param->set_custom_to_plain_func (
+				[] (const auto&, auto norm) { return std::round (std::pow (10.f, norm * 4.f)); });
+		}
+		if (auto param = static_cast<Parameter*> (
+				parameters.getParameter (asIndex (SmexoscopeParam::TimeWindow))))
+		{
+			param->set_custom_to_plain_func (
+				[] (const auto&, auto norm) { return std::pow (10., -norm * 5. + 1.5); });
+		}
+		if (auto param = static_cast<Parameter*> (
+				parameters.getParameter (asIndex (SmexoscopeParam::AmpWindow))))
+		{
+			param->set_custom_to_plain_func (
+				[] (const auto&, auto norm) { return std::pow (10., norm * 6. - 3.); });
+		}
 	}
 
 	tresult PLUGIN_API setParamNormalized (ParamID tag, ParamValue value) override
