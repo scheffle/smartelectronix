@@ -2,6 +2,7 @@
 #include "SmexoscopeCommon.h"
 #include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/utility/dataexchange.h"
+#include "public.sdk/source/vst/utility/systemtime.h"
 #include "public.sdk/source/vst/utility/stringconvert.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "pluginterfaces/base/funknownimpl.h"
@@ -11,6 +12,8 @@
 #include "vstgui/lib/iviewlistener.h"
 #include "vstgui/plugin-bindings/vst3editor.h"
 #include "vstgui/uidescription/uiattributes.h"
+
+#include <queue>
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {
@@ -285,7 +288,7 @@ struct SmexoscopeController final
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
 	{
-		auto result = EditControllerEx1::initialize (context);
+		auto result = Base::initialize (context);
 		if (result != kResultTrue)
 			return result;
 
@@ -304,10 +307,26 @@ struct SmexoscopeController final
 			copy.push_back (tmp);
 			copy.push_back (tmp);
 		}
-
 		return kResultTrue;
 	}
-	tresult PLUGIN_API terminate () override { return EditControllerEx1::terminate (); }
+	tresult PLUGIN_API terminate () override
+	{
+		while (!dataQueue.empty ())
+		{
+			std::free (dataQueue.front ());
+			dataQueue.pop ();
+		}
+
+		return Base::terminate ();
+	}
+
+	tresult PLUGIN_API setComponentHandler (IComponentHandler* handler) override
+	{
+		auto res = Base::setComponentHandler (handler);
+		if (handler)
+			systemTime = SystemTime (handler);
+		return res;
+	}
 
 	tresult PLUGIN_API setComponentState (IBStream* state) override
 	{
@@ -361,7 +380,7 @@ struct SmexoscopeController final
 	tresult PLUGIN_API setParamNormalized (ParamID tag, ParamValue value) override
 	{
 		triggerRedrawWaveDisplay ();
-		return EditControllerEx1::setParamNormalized (tag, value);
+		return Base::setParamNormalized (tag, value);
 	}
 
 	tresult PLUGIN_API notify (IMessage* message) override
@@ -384,7 +403,27 @@ struct SmexoscopeController final
 		for (auto blockIndex = 0u; blockIndex < numBlocks; ++blockIndex)
 		{
 			if (auto data = reinterpret_cast<SmexoscopeExchangeData*> (blocks[blockIndex].data))
-				processData (*data);
+			{
+				auto timeNow = systemTime.get();
+				while (!dataQueue.empty ())
+				{
+					auto d = reinterpret_cast<SmexoscopeExchangeData*> (dataQueue.front ());
+					if (d->systemTime > timeNow)
+						break;
+					dataQueue.pop ();
+					processData (*d);
+					std::free (d);
+				}
+				if (data->systemTime <= timeNow)
+					processData (*data);
+				else
+				{
+					auto dataSize = calculateSmexoscopeExchangeDataSize (data->numSamples);
+					auto d = std::malloc (dataSize);
+					memcpy (d, data, dataSize);
+					dataQueue.push (d);
+				}
+			}
 		}
 	}
 
@@ -613,6 +652,8 @@ struct SmexoscopeController final
 	WaveDisplayList waveDisplays;
 
 	DataExchangeReceiverHandler dataExchange {this};
+	SystemTime systemTime {nullptr};
+	std::queue<void*> dataQueue;
 };
 
 //------------------------------------------------------------------------

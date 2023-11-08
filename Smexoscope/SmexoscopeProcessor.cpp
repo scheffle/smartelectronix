@@ -41,6 +41,8 @@ struct SmexoscopeProcessor final : AudioEffect
 			this, [this] (auto& config, const auto& processSetup) {
 				constexpr auto milliseconds = 5.;
 				auto numSamples = processSetup.sampleRate * milliseconds / 1000.;
+				if (numSamples < processSetup.maxSamplesPerBlock)
+					numSamples = processSetup.maxSamplesPerBlock;
 				config.blockSize = calculateSmexoscopeExchangeDataSize (numSamples);
 				config.numBlocks = 5;
 				maxSamplesInDataExchange = numSamples;

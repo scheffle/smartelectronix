@@ -22,3 +22,9 @@ target_link_libraries(${targetname}
         vst3utils
 )
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+	target_link_libraries(${targetname}
+		PRIVATE
+			"-framework CoreAudio"
+	)
+endif()
