@@ -307,44 +307,51 @@ struct WaveDisplayView : CView
 		double gain = std::pow (10., getParamValue (SmexoscopeParam::AmpWindow) * 6. - 3.);
 		double y = (-2. * (whereOffset.y + 1.) / (double)OSC_HEIGHT + 1.) / gain;
 		double x = whereOffset.x * counterSpeedInverse;
+		std::vector<UTF8String> lines;
+
 		char text[256];
-
-		CCoord lineSize = 10.;
-
-		CColor color (179, 111, 56);
-
-		pContext->setFontColor (color);
-		pContext->setFont (kNormalFontSmaller);
-
-		CRect textRect (512, 10, 652, 10 + lineSize);
-		textRect.offset (offset);
-
 		snprintf (text, std::size (text), "y = %.5f", y);
-		pContext->drawString (text, textRect, kLeftText, true);
-		textRect.offset (0, lineSize);
-
+		lines.emplace_back (text);
 		snprintf (text, std::size (text), "y = %.5f dB", cf_lin2db (std::abs (y)));
-		pContext->drawString (text, textRect, kLeftText, true);
-		textRect.offset (0, lineSize * 2);
-
+		lines.emplace_back (text);
 		snprintf (text, std::size (text), "x = %.2f samples", x);
-		pContext->drawString (text, textRect, kLeftText, true);
-		textRect.offset (0, lineSize);
-
+		lines.emplace_back (text);
 		snprintf (text, std::size (text), "x = %.5f seconds", x / sampleRate);
-		pContext->drawString (text, textRect, kLeftText, true);
-		textRect.offset (0, lineSize);
-
+		lines.emplace_back (text);
 		snprintf (text, std::size (text), "x = %.5f ms", 1000.f * x / sampleRate);
-		pContext->drawString (text, textRect, kLeftText, true);
-		textRect.offset (0, lineSize);
-
+		lines.emplace_back (text);
 		if (x == 0)
 			snprintf (text, std::size (text), "x = infinite Hz");
 		else
 			snprintf (text, std::size (text), "x = %.3f Hz", sampleRate / x);
+		lines.emplace_back (text);
 
-		pContext->drawString (text, textRect, kLeftText, true);
+		CCoord lineSize = kNormalFontSmaller->getSize ();
+		pContext->setFont (kNormalFontSmaller);
+		pContext->setFontColor (MakeCColor (0, 0, 0));
+		pContext->setFillColor (MakeCColor (0, 0, 0, 180));
+
+		CRect textRect (510, 10, 654, 10 + lineSize);
+		textRect.offset (offset);
+
+		for (const auto& str : lines)
+		{
+			auto width = pContext->getStringWidth (str.getPlatformString ());
+			textRect.setWidth (width + 4.);
+			pContext->drawRect (textRect, kDrawFilled);
+			textRect.offset (0, lineSize);
+		}
+
+		textRect = CRect (512, 10, 652, 10 + lineSize);
+		textRect.offset (offset);
+
+		pContext->setFontColor (MakeCColor (179, 111, 56));
+
+		for (const auto& str : lines)
+		{
+			pContext->drawString (str.getPlatformString (), textRect, kLeftText, true);
+			textRect.offset (0, lineSize);
+		}
 	}
 
 	void onMouseMoveEvent (MouseMoveEvent& event) override
