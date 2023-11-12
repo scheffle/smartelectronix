@@ -4,6 +4,8 @@
 #include "public.sdk/source/vst/utility/dataexchange.h"
 #include "public.sdk/source/vst/utility/systemtime.h"
 #include "public.sdk/source/vst/utility/stringconvert.h"
+#include "public.sdk/source/vst/vsthelpers.h"
+#include "public.sdk/source/main/moduleinit.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "pluginterfaces/base/funknownimpl.h"
 #include "vst3utils/parameter.h"
@@ -37,6 +39,34 @@ enum class TriggerType
 	Falling,
 	Internal,
 };
+
+//------------------------------------------------------------------------
+class Description
+{
+public:
+	static UIDescription* get () { return instance ().getAndLoadIfNeeded (); }
+
+	static void onModuleTermination () { instance ().uiDesc = nullptr; }
+
+private:
+	static Description& instance ()
+	{
+		static Description gInstance;
+		return gInstance;
+	}
+
+	UIDescription* getAndLoadIfNeeded ()
+	{
+		if (!uiDesc)
+			uiDesc = makeOwned<UIDescription> ("Smexoscope.uidesc");
+		return uiDesc;
+	}
+
+	SharedPointer<UIDescription> uiDesc;
+};
+
+//------------------------------------------------------------------------
+ModuleTerminator smexoscopeTerminate ([] () { Description::onModuleTermination (); });
 
 //------------------------------------------------------------------------
 struct WaveDisplayView : CView
@@ -284,6 +314,9 @@ struct SmexoscopeController final
   VST3EditorDelegate,
   ViewListenerAdapter
 {
+	static constexpr const auto strThemeDark = "Smexoscope.dark";
+	static constexpr const auto strThemeLight = "Smexoscope.light";
+
 	using Parameter = vst3utils::parameter;
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
@@ -340,6 +373,39 @@ struct SmexoscopeController final
 			return kResultTrue;
 		}
 		return kInternalError;
+	}
+
+	static constexpr uint32 StateVersion = 0;
+	static constexpr uint32 StateIdentifier = 'smed';
+
+	tresult PLUGIN_API setState (IBStream* stream) override
+	{
+		IBStreamer s (stream, kLittleEndian);
+		uint32 v;
+		if (!s.readInt32u (v) || v != StateIdentifier)
+			return kResultFalse;
+		if (!s.readInt32u (v) || v > StateVersion)
+			return kResultFalse;
+		bool b;
+		if (!s.readBool (b))
+			return kResultFalse;
+		if (Helpers::isProjectState (stream) == kResultTrue)
+		{
+			editorName = b ? strThemeDark : strThemeLight;
+		}
+		return kResultTrue;
+	}
+
+	tresult PLUGIN_API getState (IBStream* stream) override
+	{
+		IBStreamer s (stream, kLittleEndian);
+		if (!s.writeInt32u (StateIdentifier))
+			return kInternalError;
+		if (!s.writeInt32u (StateVersion))
+			return kInternalError;
+		if (!s.writeBool (editorName == strThemeDark ? true : false))
+			return kInternalError;
+		return kResultTrue;
 	}
 
 	void createParameters ()
@@ -605,7 +671,8 @@ struct SmexoscopeController final
 
 	IPlugView* createView (FIDString name) override
 	{
-		return new VSTGUI::VST3Editor (this, "Smexoscope", "Smexoscope.uidesc");
+		return new VSTGUI::VST3Editor (Description::get (), this, editorName.data (),
+									   "Smexoscope.uidesc");
 	}
 
 	CView* createCustomView (UTF8StringPtr name, const UIAttributes& attributes,
@@ -619,6 +686,28 @@ struct SmexoscopeController final
 			return display;
 		}
 		return nullptr;
+	}
+
+	COptionMenu* createContextMenu (const CPoint& pos, VST3Editor* editor) override
+	{
+		auto themeMenu = new COptionMenu ();
+		auto item = new CCommandMenuItem (CCommandMenuItem::Desc {"s(M)exoscope light theme"});
+		item->setActions ([this, editor] (auto item) {
+			editorName = strThemeLight;
+			editor->exchangeView (editorName.data ());
+		});
+		if (editorName == strThemeLight)
+			item->setChecked ();
+		themeMenu->addEntry (item);
+		item = new CCommandMenuItem (CCommandMenuItem::Desc {"s(M)exoscope dark theme"});
+		item->setActions ([this, editor] (auto item) {
+			editorName = strThemeDark;
+			editor->exchangeView (editorName.data ());
+		});
+		if (editorName == strThemeDark)
+			item->setChecked ();
+		themeMenu->addEntry (item);
+		return themeMenu;
 	}
 
 	void viewWillDelete (CView* view) override
@@ -648,6 +737,8 @@ struct SmexoscopeController final
 	PointList peaks;
 	double sampleRate {44100.};
 	int32_t writePos {};
+
+	std::string editorName {strThemeDark};
 
 	WaveDisplayList waveDisplays;
 
