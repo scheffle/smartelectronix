@@ -23,3 +23,4 @@ target_link_libraries(${targetname}
 		vst3utils
 )
 
+smtg_target_setup_universal_binary(${targetname})

@@ -28,3 +28,5 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
 			"-framework CoreAudio"
 	)
 endif()
+
+smtg_target_setup_universal_binary(${targetname})
