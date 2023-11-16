@@ -133,6 +133,27 @@ struct CyanideController final : EditControllerEx1,
 		return uiParameters.getParameter (tag);
 	}
 
+	tresult beginEdit (ParamID tag) override
+	{
+		if (tag >= asIndex (CyanideParam::enum_end))
+			return kResultFalse;
+		return EditControllerEx1::beginEdit (tag);
+	}
+
+	tresult performEdit (ParamID tag, ParamValue valueNormalized) override
+	{
+		if (tag >= asIndex (CyanideParam::enum_end))
+			return kResultFalse;
+		return EditControllerEx1::performEdit (tag, valueNormalized);
+	}
+
+	tresult endEdit (ParamID tag) override
+	{
+		if (tag >= asIndex (CyanideParam::enum_end))
+			return kResultFalse;
+		return EditControllerEx1::endEdit (tag);
+	}
+
 	void createParameters ()
 	{
 		for (auto pid = 0; pid < CyanideParameters::count (); ++pid)
