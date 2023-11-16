@@ -71,7 +71,10 @@ struct SmexoscopeProcessor final : AudioEffect
 		if (state)
 			dataExchange->onActivate (processSetup);
 		else
+		{
 			dataExchange->onDeactivate ();
+			exchangeBlock = InvalidDataExchangeBlock;
+		}
 		return AudioEffect::setActive (state);
 	}
 	tresult PLUGIN_API setupProcessing (ProcessSetup& newSetup) override
