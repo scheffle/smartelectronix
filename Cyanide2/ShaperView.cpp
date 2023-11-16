@@ -11,7 +11,6 @@ using namespace VSTGUI;
 ShaperView::ShaperView (SplinePointDataSet& dataSet, const DataSetChangedCallback& changeCallback)
 : CView ({0, 0, 10, 10}), dataSet (dataSet), changedCallback (changeCallback)
 {
-	changed (false);
 	hHandle = makeOwned<CBitmap> (CPoint (10, 10));
 	onSizeChange ();
 }
@@ -47,6 +46,7 @@ void ShaperView::onSizeChange ()
 	maxy = (getHeight () - border) - miny - 1;
 	minx += border;
 	miny += border;
+	changed (false);
 }
 
 //------------------------------------------------------------------------
@@ -423,18 +423,21 @@ void ShaperView::changed (bool callChangeCallback)
 		timer = makeOwned<CVSTGUITimer> (
 			[this] (auto) {
 				using namespace std::chrono_literals;
-				if (futureSplinePoints.valid () &&
-					futureSplinePoints.wait_for (1ns) == std::future_status::ready)
+				if (dataSet.numPoints >= SplinePointDataSet::degree)
+				{
+					if (futureBSplinePoints.valid () &&
+						futureBSplinePoints.wait_for (1ns) == std::future_status::ready)
+					{
+						bsplinePoints = std::move (futureBSplinePoints.get ());
+						invalid ();
+						timer->stop ();
+						timer = nullptr;
+					}
+				}
+				else if (futureSplinePoints.valid () &&
+						 futureSplinePoints.wait_for (1ns) == std::future_status::ready)
 				{
 					splinePoints = std::move (futureSplinePoints.get ());
-					invalid ();
-					timer->stop ();
-					timer = nullptr;
-				}
-				if (futureBSplinePoints.valid () &&
-					futureBSplinePoints.wait_for (1ns) == std::future_status::ready)
-				{
-					bsplinePoints = std::move (futureBSplinePoints.get ());
 					invalid ();
 					timer->stop ();
 					timer = nullptr;
