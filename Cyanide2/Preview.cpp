@@ -10,6 +10,18 @@ using namespace VSTGUI;
 CPreview::CPreview () : CView ({0, 0, 0, 0}) {}
 
 //------------------------------------------------------------------------
+bool CPreview::removed (CView* parent)
+{
+	++futureToken; // cancel pending calculations
+	if (timer)
+	{
+		timer->stop ();
+		timer = nullptr;
+	}
+	return CView::removed (parent);
+}
+
+//------------------------------------------------------------------------
 void CPreview::setViewSize (const CRect& rect, bool invalid)
 {
 	CView::setViewSize (rect, invalid);
@@ -24,8 +36,28 @@ void CPreview::setViewSize (const CRect& rect, bool invalid)
 //------------------------------------------------------------------------
 void CPreview::dataSetChanged (const SplinePointDataSet& dataSet)
 {
-	shaper.updatedata (dataSet, shaper.getData ());
-	invalid ();
+	using namespace std::chrono_literals;
+
+	auto token = ++futureToken;
+
+	futureData = std::async (std::launch::async, [this, dataSet, token] () {
+		return shaper.createData (dataSet,
+								  [this, token] () { return token != futureToken.load (); });
+	});
+	if (!timer)
+	{
+		timer = makeOwned<CVSTGUITimer> (
+			[this] (auto) {
+				if (futureData.valid () && futureData.wait_for (1ns) == std::future_status::ready)
+				{
+					shaper.getData () = std::move (futureData.get ());
+					invalid ();
+					timer->stop ();
+					timer = nullptr;
+				}
+			},
+			16);
+	}
 }
 
 //------------------------------------------------------------------------

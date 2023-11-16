@@ -2,7 +2,9 @@
 
 #include "CyanideAlgo.h"
 #include "vstgui/lib/cview.h"
+#include "vstgui/lib/cvstguitimer.h"
 #include <vector>
+#include <future>
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {
@@ -12,6 +14,7 @@ class CPreview : public VSTGUI::CView
 public:
 	CPreview ();
 
+	bool removed (CView* parent) override;
 	void setViewSize (const VSTGUI::CRect& rect, bool invalid = true) override;
 	void draw (VSTGUI::CDrawContext* pDC) override;
 
@@ -27,6 +30,11 @@ private:
 	std::vector<float> tmparray;
 
 	Shaper<float> shaper;
+
+	using FutureDataArray = std::future<Shaper<float>::DataArray>;
+	FutureDataArray futureData;
+	std::atomic<uint64_t> futureToken {};
+	VSTGUI::SharedPointer<VSTGUI::CVSTGUITimer> timer;
 };
 
 //------------------------------------------------------------------------

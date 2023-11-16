@@ -9,8 +9,9 @@ using namespace VSTGUI;
 
 //------------------------------------------------------------------------
 ShaperView::ShaperView (SplinePointDataSet& dataSet, const DataSetChangedCallback& changeCallback)
-: CView ({0, 0, 10, 10}), dataSet (dataSet), changed (changeCallback)
+: CView ({0, 0, 10, 10}), dataSet (dataSet), changedCallback (changeCallback)
 {
+	changed (false);
 	hHandle = makeOwned<CBitmap> (CPoint (10, 10));
 	onSizeChange ();
 }
@@ -20,6 +21,18 @@ void ShaperView::setHandle (VSTGUI::CBitmap* handle)
 {
 	hHandle = handle;
 	onSizeChange ();
+}
+
+//------------------------------------------------------------------------
+bool ShaperView::removed (CView* parent)
+{
+	++futureToken; // cancel pending calculations
+	if (timer)
+	{
+		timer->stop ();
+		timer = nullptr;
+	}
+	return CView::removed (parent);
 }
 
 //------------------------------------------------------------------------
@@ -295,7 +308,6 @@ void ShaperView::draw (CDrawContext* OSDC)
 	CPoint offset (size.left, size.top);
 
 	// the spline
-#if 0 // looks strange and seems to be a late addition
 	if (dataSet.numPoints >= SplinePointDataSet::degree)
 	{
 		OSDC->setFrameColor (MakeCColor (0, 0, 0, 200));
@@ -303,7 +315,6 @@ void ShaperView::draw (CDrawContext* OSDC)
 		DrawBSpline (OSDC);
 	}
 	else
-#endif
 	{
 		OSDC->setFrameColor (kBlackCColor);
 		OSDC->setLineWidth (1.5);
@@ -355,39 +366,103 @@ void ShaperView::draw (CDrawContext* OSDC)
 }
 
 //------------------------------------------------------------------------
-void ShaperView::DrawSpline (CDrawContext* OSDC)
+VSTGUI::LineList ShaperView::createSplinePoints (uint64_t token) const
 {
+	VSTGUI::LineList list;
+	list.reserve (200);
 	double dt = 1 / ((double)N_LINES);
 	SplinePoint p1, p2;
 	CPoint P1, P2;
 
-	p1 = RecursiveSpline (dataSet.points.data (), 0, dataSet.numPoints - 1, 0.);
+	auto canceled = [&] () {
+		return token != futureToken.load ();
+	};
+
+	p1 = RecursiveSpline (dataSet.points.data (), 0, dataSet.numPoints - 1, 0., canceled);
+	if (canceled ())
+		return {};
 	ConvertToScreen (p1, P1);
-	for (double t = dt; t <= 1; t += dt)
+	for (double t = dt; t <= 1 && !canceled (); t += dt)
 	{
-		p2 = RecursiveSpline (dataSet.points.data (), 0, dataSet.numPoints - 1, t);
+		p2 = RecursiveSpline (dataSet.points.data (), 0, dataSet.numPoints - 1, t, canceled);
 		ConvertToScreen (p2, P2);
-		OSDC->drawLine (P1, P2);
+		list.emplace_back (P1, P2);
 		P1 = P2;
 	}
 
-	p2 = RecursiveSpline (dataSet.points.data (), 0, dataSet.numPoints - 1, 1.);
+	p2 = RecursiveSpline (dataSet.points.data (), 0, dataSet.numPoints - 1, 1., canceled);
 	ConvertToScreen (p2, P2);
-	OSDC->drawLine (P1, P2);
+	list.emplace_back (P1, P2);
+	return list;
 }
 
 //------------------------------------------------------------------------
-void ShaperView::DrawBSpline (CDrawContext* OSDC)
+void ShaperView::changed (bool callChangeCallback)
 {
-	bspline (dataSet.numPoints - 1, SplinePointDataSet::degree, dataSet.points.data (), lines,
-			 N_LINES);
+	auto token = ++futureToken;
+	if (dataSet.numPoints >= SplinePointDataSet::degree)
+	{
+		futureBSplinePoints = std::async (std::launch::async, [this, token] () {
+			auto canceled = [&] () {
+				return token != futureToken.load ();
+			};
+			return bspline<N_LINES> (dataSet.numPoints - 1, SplinePointDataSet::degree,
+									 dataSet.points.data (), canceled);
+		});
+	}
+	else
+	{
+		futureSplinePoints = std::async (std::launch::async,
+										 [this, token] () { return createSplinePoints (token); });
+	}
+
+	if (callChangeCallback)
+		changedCallback ();
+	if (!timer)
+	{
+		timer = makeOwned<CVSTGUITimer> (
+			[this] (auto) {
+				using namespace std::chrono_literals;
+				if (futureSplinePoints.valid () &&
+					futureSplinePoints.wait_for (1ns) == std::future_status::ready)
+				{
+					splinePoints = std::move (futureSplinePoints.get ());
+					invalid ();
+					timer->stop ();
+					timer = nullptr;
+				}
+				if (futureBSplinePoints.valid () &&
+					futureBSplinePoints.wait_for (1ns) == std::future_status::ready)
+				{
+					bsplinePoints = std::move (futureBSplinePoints.get ());
+					invalid ();
+					timer->stop ();
+					timer = nullptr;
+				}
+			},
+			16);
+	}
+}
+
+//------------------------------------------------------------------------
+void ShaperView::DrawSpline (CDrawContext* OSDC) const
+{
+	if (!splinePoints.empty ())
+		OSDC->drawLines (splinePoints);
+}
+
+//------------------------------------------------------------------------
+void ShaperView::DrawBSpline (CDrawContext* OSDC) const
+{
+	if (bsplinePoints.empty ())
+		return;
 
 	CPoint P1, P2;
 
-	ConvertToScreen (lines[0], P1);
-	for (long i = 1; i < N_LINES; i++)
+	ConvertToScreen (bsplinePoints[0], P1);
+	for (auto i = 1u; i < bsplinePoints.size (); ++i)
 	{
-		ConvertToScreen (lines[i], P2);
+		ConvertToScreen (bsplinePoints[i], P2);
 		OSDC->drawLine (P1, P2);
 		P2 = P1;
 	}
@@ -414,14 +489,14 @@ void ShaperView::InsertPoint (double x, double y)
 }
 
 //------------------------------------------------------------------------
-void ShaperView::ConvertToScreen (SplinePoint p, CPoint& P)
+void ShaperView::ConvertToScreen (SplinePoint p, CPoint& P) const
 {
 	P.x = (p.x * (maxx - minx) + minx);
 	P.y = (p.y * (maxy - miny) + miny);
 }
 
 //------------------------------------------------------------------------
-void ShaperView::ConvertFromScreen (CPoint P, SplinePoint& p)
+void ShaperView::ConvertFromScreen (CPoint P, SplinePoint& p) const
 {
 	p.x = (P.x - minx - getViewSize ().left) / (maxx - minx);
 	p.y = (P.y - miny - getViewSize ().top) / (maxy - miny);
@@ -441,11 +516,12 @@ void ShaperView::setGuides (bool g)
 void ShaperView::reset ()
 {
 	dataSet.reset ();
+	changed (false);
 	invalid ();
 }
 
 //------------------------------------------------------------------------
-bool ShaperView::getSelectedXY (float& x, float& y)
+bool ShaperView::getSelectedXY (float& x, float& y) const
 {
 	if (selectedIndex >= 0 && selectedIndex < dataSet.numPoints)
 	{

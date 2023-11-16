@@ -280,9 +280,9 @@ struct KnoopVector
 };
 
 // Bezier
-template<typename FloatT>
+template<typename FloatT, typename CancelProc>
 inline SplinePoint<FloatT> RecursiveSpline (const SplinePoint<FloatT>* data, int32_t i, int32_t j,
-											FloatT t)
+											FloatT t, CancelProc canceled)
 {
 	if (j == 1)
 	{
@@ -293,8 +293,10 @@ inline SplinePoint<FloatT> RecursiveSpline (const SplinePoint<FloatT>* data, int
 
 		return a;
 	}
-	auto a = RecursiveSpline (data, i, j - 1, t);
-	auto b = RecursiveSpline (data, i + 1, j - 1, t);
+	auto a = RecursiveSpline (data, i, j - 1, t, canceled);
+	if (canceled ())
+		return {};
+	auto b = RecursiveSpline (data, i + 1, j - 1, t, canceled);
 
 	a.x += t * (b.x - a.x);
 	a.y += t * (b.y - a.y);
@@ -347,9 +349,10 @@ void getpoint (SplinePoint<FloatT>& P, SplinePoint<FloatT>* Control, int32_t n, 
 	}
 }
 
-template<typename FloatT>
-void bspline (int32_t n, int32_t t, SplinePoint<FloatT>* control, SplinePoint<FloatT>* output,
-			  int32_t num_output)
+template<size_t num_output, typename FloatT, typename CancelProc>
+std::array<SplinePoint<FloatT>, num_output> bspline (int32_t n, int32_t t,
+													 SplinePoint<FloatT>* control,
+													 CancelProc canceled)
 {
 	/*********************************************************************
 
@@ -366,6 +369,7 @@ void bspline (int32_t n, int32_t t, SplinePoint<FloatT>* control, SplinePoint<Fl
 		output array is the proper size to hold num_output SplinePoint structures
 
 	**********************************************************************/
+	std::array<SplinePoint<FloatT>, num_output> output;
 	{
 		KnoopVector<FloatT>* u;
 		SplinePoint<FloatT> calcxyz;
@@ -378,7 +382,7 @@ void bspline (int32_t n, int32_t t, SplinePoint<FloatT>* control, SplinePoint<Fl
 			(FloatT)(n - t + 2) / (num_output - 1); // how much parameter goes up each time
 		FloatT interval = 0;
 
-		for (output_index = 0; output_index < num_output - 1; output_index++)
+		for (output_index = 0; output_index < num_output - 1 && !canceled (); output_index++)
 		{
 			compute_point (u, n, t, interval, control, &calcxyz);
 
@@ -393,6 +397,7 @@ void bspline (int32_t n, int32_t t, SplinePoint<FloatT>* control, SplinePoint<Fl
 
 		delete u;
 	}
+	return output;
 }
 
 template<typename FloatT>
@@ -531,8 +536,11 @@ public:
 
 	DataArray& getData () { return data; }
 
-	static void updatedata (const SplinePointDataSet& pds, DataArray& data)
+	template<typename CancelProc>
+	static DataArray createData (const SplinePointDataSet& pds, CancelProc canceled)
 	{
+		DataArray data;
+
 		SplinePointTempArray p2;
 
 		FillP2 (pds, p2);
@@ -549,9 +557,9 @@ public:
 
 			data[0] = 0.f;
 			WantedX += dx;
-			for (int32_t i = 1; i < table_size; i++)
+			for (int32_t i = 1; i < table_size && canceled () == false; i++)
 			{
-				y = GetBSplinePoint (WantedX, u, pds.numPoints, p2);
+				y = GetBSplinePoint (WantedX, u, pds.numPoints, p2, canceled);
 				data[i] = y;
 				WantedX += dx;
 			}
@@ -567,9 +575,9 @@ public:
 			data[0] = 0.;
 			WantedX += dx;
 
-			for (int32_t i = 1; i < table_size; i++)
+			for (int32_t i = 1; i < table_size && canceled () == false; i++)
 			{
-				y = GetSplinePoint (WantedX, pds.numPoints, p2);
+				y = GetSplinePoint (WantedX, pds.numPoints, p2, canceled);
 				data[i] = y;
 				WantedX += dx;
 			}
@@ -607,6 +615,12 @@ public:
 
 		data[table_size + 1] = a;
 		data[table_size + 2] = b;
+		return data;
+	}
+
+	static void updatedata (const SplinePointDataSet& pds, DataArray& data)
+	{
+		data = std::move (createData (pds, [] () { return false; }));
 	}
 
 private:
@@ -622,7 +636,9 @@ private:
 		}
 	}
 
-	static FloatT GetSplinePoint (FloatT wantedX, int32_t numPoints, SplinePointTempArray& p2)
+	template<typename CancelProc>
+	static FloatT GetSplinePoint (FloatT wantedX, int32_t numPoints, SplinePointTempArray& p2,
+								  CancelProc canceled)
 	{
 		SplinePoint P;
 
@@ -634,9 +650,9 @@ private:
 		int32_t nIter = 0;
 		int32_t maxiter = 300;
 
-		while ((error > MAXERROR) && (nIter < maxiter))
+		while ((error > MAXERROR) && (nIter < maxiter) && !canceled ())
 		{
-			P = RecursiveSpline (p2.data (), 0, numPoints - 1, midparam);
+			P = RecursiveSpline (p2.data (), 0, numPoints - 1, midparam, canceled);
 
 			if (P.x <= wantedX)
 			{
@@ -657,8 +673,9 @@ private:
 		return P.y;
 	}
 
+	template<typename CancelProc>
 	static FloatT GetBSplinePoint (FloatT wantedX, KnoopVector* u, int32_t numPoints,
-								   SplinePointTempArray& p2)
+								   SplinePointTempArray& p2, CancelProc canceled)
 	{
 		SplinePoint P;
 
@@ -670,7 +687,7 @@ private:
 		int32_t nIter = 0;
 		int32_t maxiter = 300;
 
-		while ((error > MAXERROR) && (nIter < maxiter))
+		while ((error > MAXERROR) && (nIter < maxiter) && !canceled ())
 		{
 			compute_point (u, numPoints - 1, degree, midparam, p2.data (), &P);
 

@@ -8,6 +8,7 @@
 #include "vst3utils/string_conversion.h"
 #include "vstgui/lib/iviewlistener.h"
 #include "vstgui/plugin-bindings/vst3editor.h"
+#include "base/source/timer.h"
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {
@@ -206,7 +207,7 @@ struct CyanideController final : EditControllerEx1,
 				if (value > 0.5)
 				{
 					dataSet.reset ();
-					forAllShaperViews ([] (auto&& v) { v->invalid (); });
+					forAllShaperViews ([] (auto&& v) { v->reset (); });
 					forAllPreviews ([&] (auto&& v) { v->dataSetChanged (dataSet); });
 					sendDataSet ();
 					setDirty (true);
@@ -293,16 +294,26 @@ struct CyanideController final : EditControllerEx1,
 
 	bool isPrivateParameter (const ParamID paramID) override { return paramID >= UIParamOffset; }
 
+	int64_t lastDataSetChangedTime {};
+
+	void onDataSetChanged ()
+	{
+		auto timeNow = SystemTime::getTicks64 ();
+		if (SystemTime::getTicksDuration (lastDataSetChangedTime, timeNow) > 33)
+		{
+			sendDataSet ();
+			forAllPreviews ([&] (auto&& v) { v->dataSetChanged (dataSet); });
+			setDirty (true);
+			lastDataSetChangedTime = timeNow;
+		}
+	}
+
 	CView* createCustomView (UTF8StringPtr name, const UIAttributes& attributes,
 							 const IUIDescription* description, VST3Editor* editor) override
 	{
 		if (name == std::string_view ("ShaperView"))
 		{
-			auto view = new ShaperView (dataSet, [this] () {
-				sendDataSet ();
-				forAllPreviews ([&] (auto&& v) { v->dataSetChanged (dataSet); });
-				setDirty (true);
-			});
+			auto view = new ShaperView (dataSet, [this] () { onDataSetChanged (); });
 			if (auto bitmap = description->getBitmap ("shaper_handle"))
 				view->setHandle (bitmap);
 			shaperViews.emplace_back (view);
