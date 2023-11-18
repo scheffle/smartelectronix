@@ -14,7 +14,6 @@
 #include "vstgui/lib/iviewlistener.h"
 #include "vstgui/plugin-bindings/vst3editor.h"
 #include "vstgui/uidescription/uiattributes.h"
-#include "vstgui/uidescription/detail/uiviewcreatorattributes.h"
 
 #include <queue>
 
@@ -68,92 +67,6 @@ private:
 
 //------------------------------------------------------------------------
 ModuleTerminator smexoscopeTerminate ([] () { Description::onModuleTermination (); });
-
-//------------------------------------------------------------------------
-struct AspectRatioResizableEditor : VST3Editor
-{
-	using VST3Editor::VST3Editor;
-
-	bool PLUGIN_API open (void* parent, const PlatformType& type) override
-	{
-		if (VST3Editor::open (parent, type))
-		{
-			const auto* attr = description->getViewAttributes (viewName.c_str ());
-			if (attr)
-				attr->getPointAttribute (UIViewCreator::kAttrSize, initialSize);
-			calcZoomFactor = zoomFactor;
-			return true;
-		}
-		return false;
-	}
-
-	tresult PLUGIN_API onSize (ViewRect* newSize) override
-	{
-		if (newSize == nullptr)
-			return kInvalidArgument;
-
-		if (editingEnabled || initialSize == CPoint {})
-			return VST3Editor::onSize (newSize);
-
-		bool firstOpen = false;
-		auto factor = calcZoomFactor;
-		auto size = calcSize (factor, initialSize);
-		if (!firstOpen && size.x != newSize->getWidth () && size.y != newSize->getHeight ())
-		{ // this happens on macOS during the animation of zooming the window
-			factor = static_cast<double> (newSize->getWidth ()) / initialSize.x;
-			factor = std::round (factor * initialSize.x) / initialSize.x;
-			size = calcSize (factor, initialSize);
-		}
-		setZoomFactor (factor);
-		return kResultTrue;
-	}
-
-	tresult PLUGIN_API checkSizeConstraint (ViewRect* rect) override
-	{
-		if (rect == nullptr)
-			return kInvalidArgument;
-
-		auto f = getFrame ();
-		if (editingEnabled || initialSize == CPoint {} || f == nullptr || f->getNbViews () == 0)
-			return VST3Editor::checkSizeConstraint (rect);
-
-		const CPoint size (rect->getWidth (), rect->getHeight ());
-		auto factor = size.x / initialSize.x;
-		if (factor < minZoomFactor)
-			factor = minZoomFactor;
-		factor = std::round (factor * initialSize.x) / initialSize.x;
-		auto newSize = calcSize (factor, initialSize);
-		calcZoomFactor = factor;
-		if (newSize != size)
-		{
-			rect->right = rect->left + newSize.x;
-			rect->bottom = rect->top + newSize.y;
-		}
-		return kResultTrue;
-	}
-
-	CPoint calcSize (double factor, CPoint size) const
-	{
-		CPoint res;
-		res.x = size.x * factor;
-		res.y = size.y * factor;
-		return res;
-	};
-
-private:
-	void setFrameSize (CPoint size, double factor)
-	{
-		auto autosizingState = frame->getAutosizingEnabled ();
-		frame->setAutosizingEnabled (false);
-		frame->setTransform (VSTGUI::CGraphicsTransform ().scale (factor, factor));
-		frame->setSize (size.x, size.y);
-		frame->invalid ();
-		frame->setAutosizingEnabled (autosizingState);
-	}
-	CPoint initialSize {};
-	double minZoomFactor {1.};
-	double calcZoomFactor {1.};
-};
 
 //------------------------------------------------------------------------
 struct WaveDisplayView : CView
@@ -771,8 +684,13 @@ struct SmexoscopeController final
 
 	IPlugView* createView (FIDString name) override
 	{
-		auto view = new AspectRatioResizableEditor (Description::get (), this, editorName.data (),
-													"Smexoscope.uidesc");
+#if VSTGUI_NEWER_THAN(4, 13)
+		using EditorClass = AspectRatioVST3Editor;
+#else
+		using EditorClass = VST3Editor;
+#endif
+		auto view =
+			new EditorClass (Description::get (), this, editorName.data (), "Smexoscope.uidesc");
 		view->setZoomFactor (editorZoomFactor);
 		return view;
 	}
