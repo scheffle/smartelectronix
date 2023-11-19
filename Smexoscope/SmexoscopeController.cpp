@@ -536,14 +536,17 @@ struct SmexoscopeController final
 		float* samples = data.samples;
 
 		// some simple parameter mappings...
-		float gain = powf (10.f, getParamValue (SmexoscopeParam::AmpWindow) * 6.f - 3.f);
-		float triggerLevel = (getParamValue (SmexoscopeParam::TriggerLevel) * 2.f - 1.f);
+		float gain = std::pow (10.f, getParamValue (SmexoscopeParam::AmpWindow) * 6.f - 3.f);
+		float triggerLevel = getParamValue (SmexoscopeParam::TriggerLevel) * 2.f - 1.f;
 		auto triggerType = getTriggerType ();
-		int32_t triggerLimit = (int32_t)(pow (10.f, getParamValue (SmexoscopeParam::TriggerLimit) *
-														4.f)); // [0=>1 1=>10000
-		double triggerSpeed = pow (10.0, 2.5 * getParamValue (SmexoscopeParam::TriggerSpeed) - 5.0);
+		// triggerLimit: [0=>1 1=>10000
+		auto triggerLimit = static_cast<int32_t> (
+			std::pow (10.f, getParamValue (SmexoscopeParam::TriggerLimit) * 4.f));
+		double triggerSpeed =
+			std::pow (10.0, 2.5 * getParamValue (SmexoscopeParam::TriggerSpeed) - 5.0);
+		// counterSpeed: [0=>10 1=>0.001
 		double counterSpeed =
-			pow (10.f, -getParamValue (SmexoscopeParam::TimeWindow) * 5.f + 1.5); // [0=>10 1=>0.001
+			std::pow (10.f, -getParamValue (SmexoscopeParam::TimeWindow) * 5.f + 1.5);
 		double R = 1.0 - 250.0 / data.sampleRate;
 		bool dcOn = getParamValue (SmexoscopeParam::DCKill) > 0.5f;
 
@@ -558,7 +561,7 @@ struct SmexoscopeController final
 				intern.dcKill = 0.f;
 
 			// Gain
-			float sample = dcOn ? (float)intern.dcKill : samples[i];
+			float sample = dcOn ? static_cast<float> (intern.dcKill) : samples[i];
 			sample = std::clamp (sample * gain, -1.f, 1.f);
 
 			// triggers
