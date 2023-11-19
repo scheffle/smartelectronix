@@ -34,7 +34,7 @@ inline constexpr ParamID asIndex (CyanideUIParam param) { return static_cast<Par
 static constexpr std::array<vst3utils::param::description, asIndex (CyanideUIParam::enum_end)>
 	cyanideUIParameterDescriptions = {{
 		{steps_description (u"Reset", 0., steps_functions<1> ())}, //
-		{steps_description (u"Show Guides", 0., steps_functions<1> ())}
+		{steps_description (u"Show Guides", 0., steps_functions<1> ())},
 	}};
 
 //------------------------------------------------------------------------
@@ -260,10 +260,7 @@ struct CyanideController final : EditControllerEx1,
 			uiParameters.getParameter (asIndex (CyanideUIParam::Guides) + UIParamOffset));
 	}
 
-	void onZoomChanged (VST3Editor* editor, double newZoom) override
-	{
-		editorZoomFactor = newZoom;
-	}
+	void onZoomChanged (VST3Editor* editor, double newZoom) override { editorZoomFactor = newZoom; }
 
 	IPlugView* createView (FIDString name) override
 	{

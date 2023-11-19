@@ -11,6 +11,7 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "SupaPhaserCommon.h"
 #include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
+#include "public.sdk/source/vst/vsthelpers.h"
 #include "vst3utils/parameter.h"
 #include "vstgui/plugin-bindings/vst3editor.h"
 
@@ -19,9 +20,11 @@ namespace SmartElectronix {
 
 using namespace Steinberg;
 using namespace Steinberg::Vst;
+using namespace VSTGUI;
 
 //------------------------------------------------------------------------
-struct SupaPhaserController final : public EditControllerEx1
+struct SupaPhaserController final : EditControllerEx1,
+									VST3EditorDelegate
 {
 	using Parameter = vst3utils::parameter;
 
@@ -50,6 +53,36 @@ struct SupaPhaserController final : public EditControllerEx1
 		}
 		return kInternalError;
 	}
+
+	static constexpr int32 stateID = 'suph';
+	static constexpr int32 stateVersion = 1;
+
+	tresult PLUGIN_API setState (IBStream* state) override
+	{
+		IBStreamer s (state, kLittleEndian);
+		int32 value;
+		if (!s.readInt32 (value) || value != stateID)
+			return kResultFalse;
+		if (!s.readInt32 (value) || value > stateVersion)
+			return kResultFalse; // from future build???
+		if (Helpers::isProjectState (state) == kResultTrue)
+		{
+			double zf;
+			if (s.readDouble (zf))
+				editorZoomFactor = zf;
+		}
+		return kResultTrue;
+	}
+
+	tresult PLUGIN_API getState (IBStream* state) override
+	{
+		IBStreamer s (state, kLittleEndian);
+		s.writeInt32 (stateID);
+		s.writeInt32 (stateVersion);
+		s.writeDouble (editorZoomFactor);
+		return kResultTrue;
+	}
+
 	void createParameters ()
 	{
 		for (auto pid = 0; pid < SupaPhaserParameters::count (); ++pid)
@@ -75,12 +108,25 @@ struct SupaPhaserController final : public EditControllerEx1
 			componentHandler->restartComponent (RestartFlags::kParamValuesChanged);
 		});
 	}
+
+	void onZoomChanged (VST3Editor* editor, double newZoom) override { editorZoomFactor = newZoom; }
+
 	IPlugView* createView (FIDString name) override
 	{
 		static VSTGUI::MultiStateButtonCreator gMultiStateButtonCreator;
 
-		return new VSTGUI::VST3Editor (this, "SupaPhaser", "SupaPhaser.uidesc");
+#if VSTGUI_NEWER_THAN(4, 13)
+		using EditorClass = AspectRatioVST3Editor;
+#else
+		using EditorClass = VST3Editor;
+#endif
+
+		auto editor = new EditorClass (this, "SupaPhaser", "SupaPhaser.uidesc");
+		editor->setZoomFactor (editorZoomFactor);
+		return editor;
 	}
+
+	double editorZoomFactor {1.};
 };
 
 //------------------------------------------------------------------------

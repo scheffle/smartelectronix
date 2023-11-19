@@ -3,6 +3,7 @@
 #include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/utility/stringconvert.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
+#include "public.sdk/source/vst/vsthelpers.h"
 #include "vst3utils/parameter.h"
 #include "vst3utils/string_conversion.h"
 #include "vstgui/lib/controls/ctextlabel.h"
@@ -50,6 +51,35 @@ struct H2OController final : EditControllerEx1,
 		return kInternalError;
 	}
 
+	static constexpr int32 stateID = 'h2o ';
+	static constexpr int32 stateVersion = 1;
+
+	tresult PLUGIN_API setState (IBStream* state) override
+	{
+		IBStreamer s (state, kLittleEndian);
+		int32 value;
+		if (!s.readInt32 (value) || value != stateID)
+			return kResultFalse;
+		if (!s.readInt32 (value) || value > stateVersion)
+			return kResultFalse; // from future build???
+		if (Helpers::isProjectState (state) == kResultTrue)
+		{
+			double zf;
+			if (s.readDouble (zf))
+				editorZoomFactor = zf;
+		}
+		return kResultTrue;
+	}
+
+	tresult PLUGIN_API getState (IBStream* state) override
+	{
+		IBStreamer s (state, kLittleEndian);
+		s.writeInt32 (stateID);
+		s.writeInt32 (stateVersion);
+		s.writeDouble (editorZoomFactor);
+		return kResultTrue;
+	}
+
 	void createParameters ()
 	{
 		for (auto pid = 0u; pid < H2OParameters::count (); ++pid)
@@ -79,9 +109,18 @@ struct H2OController final : EditControllerEx1,
 		return EditControllerEx1::setParamNormalized (tag, value);
 	}
 
+	void onZoomChanged (VST3Editor* editor, double newZoom) override { editorZoomFactor = newZoom; }
+
 	IPlugView* createView (FIDString name) override
 	{
-		return new VSTGUI::VST3Editor (this, "H2O", "H2O.uidesc");
+#if VSTGUI_NEWER_THAN(4, 13)
+		using EditorClass = AspectRatioVST3Editor;
+#else
+		using EditorClass = VST3Editor;
+#endif
+		auto editor = new EditorClass (this, "H2O", "H2O.uidesc");
+		editor->setZoomFactor (editorZoomFactor);
+		return editor;
 	}
 
 	CView* verifyView (CView* view, const UIAttributes& attributes,
@@ -111,6 +150,7 @@ struct H2OController final : EditControllerEx1,
 	}
 
 	std::vector<CTextLabel*> parameterDisplay;
+	double editorZoomFactor {1.};
 };
 
 //------------------------------------------------------------------------
