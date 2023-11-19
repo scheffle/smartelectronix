@@ -92,7 +92,7 @@ DEF_CLASS (SmartElectronix::BouncyControllerUID, PClassInfo::kManyInstances,
 
 //------------------------------------------------------------------------
 DEF_CLASS (SmartElectronix::SmexoscopeProcessorUID, PClassInfo::kManyInstances,
-		   kVstAudioEffectClass, "s(M)exoscope", Vst::kDistributable, Vst::PlugType::kFxDelay,
+		   kVstAudioEffectClass, "s(M)exoscope", Vst::kDistributable, Vst::PlugType::kFxAnalyzer,
 		   "1.0.0", kVstVersionString, SmartElectronix::createSmexoscopeProcessor, nullptr)
 
 DEF_CLASS (SmartElectronix::SmexoscopeControllerUID, PClassInfo::kManyInstances,
