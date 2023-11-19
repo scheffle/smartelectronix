@@ -28,6 +28,7 @@ struct SmexoscopeProcessor final : AudioEffect
 		setControllerClass (SmexoscopeControllerUID);
 		for (auto index = 0u; index < parameter.size (); ++index)
 			parameter[index] = smexoscopeParameterDescriptions[index].default_normalized;
+		processContextRequirements.wantsSystemTime ();
 	}
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
