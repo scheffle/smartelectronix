@@ -5,6 +5,7 @@
 #include "vst3utils/norm_plain_conversion.h"
 #include "vst3utils/parameter_description.h"
 #include "vst3utils/smooth_value.h"
+#include "vst3utils/message.h"
 
 #include "pluginterfaces/base/funknown.h"
 #include "pluginterfaces/base/ibstream.h"
@@ -26,6 +27,7 @@ static DECLARE_UID (CyanideControllerUID, 0x116CB059, 0xA17B4978, 0x8B2672D5, 0x
 static constexpr size_t CyanideMaxSplines = 50;
 
 using Steinberg::Vst::ParamID;
+using Message = vst3utils::message;
 
 //------------------------------------------------------------------------
 enum class CyanideParam
@@ -103,8 +105,8 @@ std::optional<std::pair<CyanideParameters, SplinePointDataSet>>
 bool saveCyanideState (const CyanideParameters& parameter, const SplinePointDataSet& data,
 					   Steinberg::IBStream* stream);
 
-std::optional<SplinePointDataSet> dataSetFromMessage (Steinberg::Vst::IMessage& message);
-bool fillMessageWithDataSet (Steinberg::Vst::IMessage& message, const SplinePointDataSet& data);
+std::optional<SplinePointDataSet> dataSetFromMessage (Message message);
+bool fillMessageWithDataSet (Message message, const SplinePointDataSet& data);
 
 //------------------------------------------------------------------------
 } // SmartElectronix

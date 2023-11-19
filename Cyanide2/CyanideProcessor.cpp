@@ -95,7 +95,7 @@ struct CyanideProcessor final : AudioEffect
 	{
 		if (!message)
 			return kInvalidArgument;
-		if (auto data = dataSetFromMessage (*message))
+		if (auto data = dataSetFromMessage (Message (message)))
 		{
 			dataSet = std::move (*data);
 			prepareNewShapeDataArray ();

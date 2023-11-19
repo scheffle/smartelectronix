@@ -251,7 +251,7 @@ struct CyanideController final : EditControllerEx1,
 	{
 		if (auto message = allocateMessage ())
 		{
-			fillMessageWithDataSet (*message, dataSet);
+			fillMessageWithDataSet (Message (message), dataSet);
 			sendMessage (message);
 			message->release ();
 		}
@@ -455,41 +455,39 @@ bool saveCyanideState (const CyanideParameters& parameter, const SplinePointData
 }
 
 //------------------------------------------------------------------------
-std::optional<SplinePointDataSet> dataSetFromMessage (Steinberg::Vst::IMessage& message)
+std::optional<SplinePointDataSet> dataSetFromMessage (Message message)
 {
-	if (message.getMessageID () != std::string_view ("SplinePointDataSet"))
+	if (message.get_id () != "SplinePointDataSet")
 		return {};
-	auto attributes = message.getAttributes ();
-	if (!attributes)
-		return {};
-	int64 numPoints;
-	if (attributes->getInt ("numPoints", numPoints) != kResultTrue)
+	auto attributes = message.get_attributes ();
+	auto numPoints = attributes.get<int32_t> ("numPoints");
+	if (!numPoints)
 		return {};
 	SplinePointDataSet data;
-	data.numPoints = static_cast<int32_t> (numPoints);
+	data.numPoints = *numPoints;
 	for (auto i = 0; i < data.numPoints; ++i)
 	{
 		auto indexStr = std::to_string (i);
 		auto xStr = indexStr + "x";
 		auto yStr = indexStr + "y";
-		auto xValue = data.points[i].x;
-		auto yValue = data.points[i].y;
-		if (attributes->getFloat (xStr.data (), data.points[i].x) != kResultTrue)
+		if (auto value = attributes.get<double> (xStr.data ()))
+			data.points[i].x = *value;
+		else
 			return {};
-		if (attributes->getFloat (yStr.data (), data.points[i].y) != kResultTrue)
+		if (auto value = attributes.get<double> (yStr.data ()))
+			data.points[i].y = *value;
+		else
 			return {};
 	}
 	return {data};
 }
 
 //------------------------------------------------------------------------
-bool fillMessageWithDataSet (Steinberg::Vst::IMessage& message, const SplinePointDataSet& data)
+bool fillMessageWithDataSet (Message message, const SplinePointDataSet& data)
 {
-	message.setMessageID ("SplinePointDataSet");
-	auto attributes = message.getAttributes ();
-	if (!attributes)
-		return false;
-	attributes->setInt ("numPoints", data.numPoints);
+	message.set_id ("SplinePointDataSet");
+	auto attributes = message.get_attributes ();
+	attributes.set ("numPoints", data.numPoints);
 	for (auto i = 0; i < data.numPoints; ++i)
 	{
 		auto indexStr = std::to_string (i);
@@ -497,8 +495,8 @@ bool fillMessageWithDataSet (Steinberg::Vst::IMessage& message, const SplinePoin
 		auto yStr = indexStr + "y";
 		auto xValue = data.points[i].x;
 		auto yValue = data.points[i].y;
-		attributes->setFloat (xStr.data (), xValue);
-		attributes->setFloat (yStr.data (), yValue);
+		attributes.set (xStr.data (), xValue);
+		attributes.set (yStr.data (), yValue);
 	}
 	return true;
 }
