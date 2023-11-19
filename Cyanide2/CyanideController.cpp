@@ -4,6 +4,7 @@
 #include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/utility/stringconvert.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
+#include "public.sdk/source/vst/vsthelpers.h"
 #include "vst3utils/parameter.h"
 #include "vst3utils/string_conversion.h"
 #include "vstgui/lib/iviewlistener.h"
@@ -22,7 +23,6 @@ enum class CyanideUIParam
 {
 	Reset,
 	Guides,
-	Zoom,
 
 	enum_end,
 };
@@ -30,17 +30,11 @@ enum class CyanideUIParam
 //------------------------------------------------------------------------
 inline constexpr ParamID asIndex (CyanideUIParam param) { return static_cast<ParamID> (param); }
 
-static const constexpr std::array<double, 9> zoomFactors = {1.,	  1.25, 1.5,  1.75, 2.,
-															2.25, 2.5,	2.75, 3.};
-static const constexpr std::array<const char16_t*, 9> zoomFactorStrings = {
-	u"100 %", u"125 %", u"150 %", u"175 %", u"200 %", u"225 %", u"250 %", u"275 %", u"300 %"};
-
 //------------------------------------------------------------------------
 static constexpr std::array<vst3utils::param::description, asIndex (CyanideUIParam::enum_end)>
 	cyanideUIParameterDescriptions = {{
 		{steps_description (u"Reset", 0., steps_functions<1> ())}, //
-		{steps_description (u"Show Guides", 0., steps_functions<1> ())},
-		{list_description (u"Zoom", 0., zoomFactorStrings)},
+		{steps_description (u"Show Guides", 0., steps_functions<1> ())}
 	}};
 
 //------------------------------------------------------------------------
@@ -107,6 +101,12 @@ struct CyanideController final : EditControllerEx1,
 				param->setNormalized (norm);
 			}
 		}
+		if (Helpers::isProjectState (state) == kResultTrue)
+		{
+			double zf;
+			if (s.readDouble (zf))
+				editorZoomFactor = zf;
+		}
 		return kResultTrue;
 	}
 
@@ -123,6 +123,7 @@ struct CyanideController final : EditControllerEx1,
 			s.writeInt32 (param->getInfo ().id);
 			s.writeDouble (plain);
 		}
+		s.writeDouble (editorZoomFactor);
 		return kResultTrue;
 	}
 
@@ -241,10 +242,6 @@ struct CyanideController final : EditControllerEx1,
 				forAllShaperViews ([&] (auto&& v) { v->setGuides (value > 0.5); });
 			});
 		}
-		if (auto param = getZoomParameter ())
-		{
-			param->add_listener ([this] (auto&, auto) { setZoomFromParameter (); });
-		}
 	}
 
 	void sendDataSet ()
@@ -263,45 +260,21 @@ struct CyanideController final : EditControllerEx1,
 			uiParameters.getParameter (asIndex (CyanideUIParam::Guides) + UIParamOffset));
 	}
 
-	Parameter* getZoomParameter () const
-	{
-		return static_cast<Parameter*> (
-			uiParameters.getParameter (asIndex (CyanideUIParam::Zoom) + UIParamOffset));
-	}
-
-	void setZoomFromParameter ()
-	{
-		if (auto param = getZoomParameter ())
-		{
-			auto zoomIndex = static_cast<size_t> (param->toPlain (param->getNormalized ()));
-			if (zoomIndex < zoomFactors.size ())
-			{
-				std::for_each (editors.begin (), editors.end (),
-							   [&] (auto& e) { e->setZoomFactor (zoomFactors[zoomIndex]); });
-			}
-		}
-	}
-
 	void onZoomChanged (VST3Editor* editor, double newZoom) override
 	{
-		// zoom was changed through the context menu. update our parameter accordingly
-		if (auto param = getZoomParameter ())
-		{
-			auto it = std::find (zoomFactors.begin (), zoomFactors.end (), newZoom);
-			if (it != zoomFactors.end ())
-			{
-				auto plain = std::distance (zoomFactors.begin (), it);
-				param->setNormalized (param->toNormalized (plain));
-			}
-		}
+		editorZoomFactor = newZoom;
 	}
 
 	IPlugView* createView (FIDString name) override
 	{
-		auto editor = new VST3Editor (this, "Cyanide", "Cyanide.uidesc");
-		editor->setAllowedZoomFactors ({zoomFactors.begin (), zoomFactors.end ()});
+#if VSTGUI_NEWER_THAN(4, 13)
+		using EditorClass = AspectRatioVST3Editor;
+#else
+		using EditorClass = VST3Editor;
+#endif
+		auto editor = new EditorClass (this, "Cyanide", "Cyanide.uidesc");
 		editors.emplace_back (editor);
-		setZoomFromParameter ();
+		editor->setZoomFactor (editorZoomFactor);
 		return editor;
 	}
 
@@ -385,6 +358,7 @@ struct CyanideController final : EditControllerEx1,
 	std::vector<CPreview*> previewViews;
 	std::vector<ShaperView*> shaperViews;
 	std::vector<VST3Editor*> editors;
+	double editorZoomFactor {1.};
 };
 
 //------------------------------------------------------------------------
