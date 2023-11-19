@@ -171,16 +171,7 @@ struct WaveDisplayView : CView
 		}
 		else
 		{
-			pContext->setFrameColor (MakeCColor (52, 120, 246, 50));
 			CPoint p1, p2;
-			for (auto i = 0u; i < points.size () - 1; i++)
-			{
-				p1 = points[i];
-				p2 = p1;
-				p1.y -= 2.;
-				p2.y += 2.;
-				pContext->drawLine (p1.offset (offset), p2.offset (offset));
-			}
 
 			pContext->setFrameColor (MakeCColor (118, 118, 118));
 			for (auto i = 0u; i < points.size () - 1; i++)
@@ -188,20 +179,6 @@ struct WaveDisplayView : CView
 				p1 = points[i];
 				p2 = points[i + 1];
 				pContext->drawLine (p1.offset (offset), p2.offset (offset));
-			}
-			if (getParamValue (SmexoscopeParam::SyncDraw) < 0.5)
-			{
-				CColor writePosColor (52, 120, 246, 180);
-				pContext->setFillColor (writePosColor);
-				CRect r (points[writePos].x, points[writePos].y, points[writePos].x,
-						 points[writePos].y);
-				r.extend (3., 3.);
-				r.offset (offset);
-				for (auto i = 0; i < 2; ++i)
-				{
-					pContext->drawEllipse (r, kDrawFilled);
-					r.inset (1., 1.);
-				}
 			}
 		}
 		if (currentMousePos == mouseOutsidePos)
