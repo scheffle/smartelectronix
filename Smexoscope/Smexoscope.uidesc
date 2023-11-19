@@ -140,7 +140,7 @@
 				"Version": "1"
 			},
 			"UITemplateController": {
-				"SelectedTemplate": "Smexoscope.dark"
+				"SelectedTemplate": "Smexoscope.light"
 			},
 			"UIAttributesController": {
 				"UIAttributesController": "tag"
