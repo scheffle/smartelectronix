@@ -1,7 +1,7 @@
 #include "CrazyIvanCommon.h"
 #include "../vst3/loadvst2state.h"
-#include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
+#include "vst3utils/byteorder_stream.h"
 #include "vst3utils/parameter.h"
 
 //------------------------------------------------------------------------
@@ -81,19 +81,27 @@ std::optional<CrazyIvanParameters> loadCrazyIvanState (Steinberg::IBStream* stre
 	if (loadVst2State<CrazyIvanParam, stateID> (*stream, result, asIndex (CrazyIvanParam::Bypass)))
 		return {result};
 
-	IBStreamer s (stream, kLittleEndian);
-	int32 id;
-	if (!s.readInt32 (id) || id != stateID)
-		return {};
-	int32 version;
-	if (!s.readInt32 (version) || version > stateVersion) // future build?
-		return {};
-	for (auto& p : result)
+	using namespace vst3utils;
+	try
 	{
-		double value;
-		if (!s.readDouble (value))
+		auto s = make_byte_order_stream<byte_order::little_endian, true> (stream);
+		int32 i32;
+		s >> i32;
+		if (i32 != stateID)
 			return {};
-		p = value;
+		s >> i32;
+		if (i32 > stateVersion)
+			return {};
+		for (auto& p : result)
+		{
+			double value;
+			s >> p;
+		}
+		return {result};
+	}
+	catch (const io_error& error)
+	{
+		return {};
 	}
 	return {result};
 }
@@ -101,14 +109,22 @@ std::optional<CrazyIvanParameters> loadCrazyIvanState (Steinberg::IBStream* stre
 //------------------------------------------------------------------------
 bool saveCrazyIvanState (const CrazyIvanParameters& parameter, Steinberg::IBStream* stream)
 {
-	IBStreamer s (stream, kLittleEndian);
-	s.writeInt32 (stateID);
-	s.writeInt32 (stateVersion);
-	for (const auto& p : parameter)
+	using namespace vst3utils;
+	try
 	{
-		s.writeDouble (p);
+		auto s = make_byte_order_stream<byte_order::little_endian, true> (stream);
+		s << stateID;
+		s << stateVersion;
+		for (const auto& p : parameter)
+		{
+			s << p;
+		}
+		return true;
 	}
-	return true;
+	catch (const io_error& error)
+	{
+		return false;
+	}
 }
 
 //------------------------------------------------------------------------

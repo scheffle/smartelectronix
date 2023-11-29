@@ -1,7 +1,6 @@
 
 #include "SmexoscopeCommon.h"
 #include "../vst3/loadvst2state.h"
-#include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/utility/dataexchange.h"
 #include "public.sdk/source/vst/utility/systemtime.h"
 #include "public.sdk/source/vst/utility/stringconvert.h"
@@ -9,6 +8,7 @@
 #include "public.sdk/source/main/moduleinit.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "pluginterfaces/base/funknownimpl.h"
+#include "vst3utils/byteorder_stream.h"
 #include "vst3utils/parameter.h"
 #include "vst3utils/string_conversion.h"
 #include "vstgui/lib/controls/ctextlabel.h"
@@ -363,40 +363,50 @@ struct SmexoscopeController final
 	static constexpr uint32 StateVersion = 0;
 	static constexpr uint32 StateIdentifier = 'smed';
 
-	tresult PLUGIN_API setState (IBStream* stream) override
+	tresult PLUGIN_API setState (IBStream* state) override
 	{
-		IBStreamer s (stream, kLittleEndian);
-		uint32 v;
-		if (!s.readInt32u (v) || v != StateIdentifier)
-			return kResultFalse;
-		if (!s.readInt32u (v) || v > StateVersion)
-			return kResultFalse;
-		bool b;
-		if (!s.readBool (b))
-			return kResultFalse;
-		double factor;
-		if (!s.readDouble (factor))
-			return kResultFalse;
-		if (Helpers::isProjectState (stream) == kResultTrue)
+		using namespace vst3utils;
+		try
 		{
-			editorName = b ? strThemeDark : strThemeLight;
-			editorZoomFactor = factor;
+			auto s = make_byte_order_stream<byte_order::little_endian, true> (state);
+			int32 value;
+			s >> value;
+			if (value != StateIdentifier)
+				return kResultFalse;
+			s >> value;
+			if (value > StateVersion)
+				return kResultFalse; // from future build???
+			if (Helpers::isProjectState (state) == kResultTrue)
+			{
+				bool b;
+				s >> b;
+				editorName = b ? strThemeDark : strThemeLight;
+				s >> editorZoomFactor;
+			}
+			return kResultTrue;
 		}
-		return kResultTrue;
+		catch (const io_error& error)
+		{
+			return kResultFalse;
+		}
 	}
 
-	tresult PLUGIN_API getState (IBStream* stream) override
+	tresult PLUGIN_API getState (IBStream* state) override
 	{
-		IBStreamer s (stream, kLittleEndian);
-		if (!s.writeInt32u (StateIdentifier))
-			return kInternalError;
-		if (!s.writeInt32u (StateVersion))
-			return kInternalError;
-		if (!s.writeBool (editorName == strThemeDark ? true : false))
-			return kInternalError;
-		if (!s.writeDouble (editorZoomFactor))
-			return kInternalError;
-		return kResultTrue;
+		using namespace vst3utils;
+		try
+		{
+			auto s = make_byte_order_stream<byte_order::little_endian, true> (state);
+			s << StateIdentifier;
+			s << StateVersion;
+			s << (strThemeDark ? true : false);
+			s << editorZoomFactor;
+			return kResultTrue;
+		}
+		catch (const io_error& error)
+		{
+			return kResultFalse;
+		}
 	}
 
 	void createParameters ()
@@ -773,34 +783,49 @@ std::optional<SmexoscopeParameters> loadSmexoscopeState (Steinberg::IBStream* st
 												 asIndex (SmexoscopeParam::Bypass)))
 		return {result};
 
-	IBStreamer s (stream, kLittleEndian);
-	int32 id;
-	if (!s.readInt32 (id) || id != stateID)
-		return {};
-	int32 version;
-	if (!s.readInt32 (version) || version > stateVersion) // future build?
-		return {};
-	for (auto& p : result)
+	using namespace vst3utils;
+	try
 	{
-		double value;
-		if (!s.readDouble (value))
+		auto s = make_byte_order_stream<byte_order::little_endian, true> (stream);
+		int32 i32;
+		s >> i32;
+		if (i32 != stateID)
 			return {};
-		p = value;
+		s >> i32;
+		if (i32 > stateVersion)
+			return {};
+		for (auto& p : result)
+		{
+			double value;
+			s >> p;
+		}
+		return {result};
 	}
-	return {result};
+	catch (const io_error& error)
+	{
+		return {};
+	}
 }
 
 //------------------------------------------------------------------------
 bool saveSmexoscopeState (const SmexoscopeParameters& parameter, Steinberg::IBStream* stream)
 {
-	IBStreamer s (stream, kLittleEndian);
-	s.writeInt32 (stateID);
-	s.writeInt32 (stateVersion);
-	for (const auto& p : parameter)
+	using namespace vst3utils;
+	try
 	{
-		s.writeDouble (p);
+		auto s = make_byte_order_stream<byte_order::little_endian, true> (stream);
+		s << stateID;
+		s << stateVersion;
+		for (const auto& p : parameter)
+		{
+			s << p;
+		}
+		return true;
 	}
-	return true;
+	catch (const io_error& error)
+	{
+		return false;
+	}
 }
 
 //------------------------------------------------------------------------

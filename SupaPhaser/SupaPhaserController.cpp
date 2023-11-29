@@ -10,9 +10,9 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "MultiStateButton.h"
 #include "SupaPhaserCommon.h"
 #include "../vst3/loadvst2state.h"
-#include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "public.sdk/source/vst/vsthelpers.h"
+#include "vst3utils/byteorder_stream.h"
 #include "vst3utils/parameter.h"
 #include "vstgui/plugin-bindings/vst3editor.h"
 
@@ -60,28 +60,44 @@ struct SupaPhaserController final : EditControllerEx1,
 
 	tresult PLUGIN_API setState (IBStream* state) override
 	{
-		IBStreamer s (state, kLittleEndian);
-		int32 value;
-		if (!s.readInt32 (value) || value != stateID)
-			return kResultFalse;
-		if (!s.readInt32 (value) || value > stateVersion)
-			return kResultFalse; // from future build???
-		if (Helpers::isProjectState (state) == kResultTrue)
+		using namespace vst3utils;
+		try
 		{
-			double zf;
-			if (s.readDouble (zf))
-				editorZoomFactor = zf;
+			auto s = make_byte_order_stream<byte_order::little_endian, true> (state);
+			int32 value;
+			s >> value;
+			if (value != stateID)
+				return kResultFalse;
+			s >> value;
+			if (value > stateVersion)
+				return kResultFalse; // from future build???
+			if (Helpers::isProjectState (state) == kResultTrue)
+			{
+				s >> editorZoomFactor;
+			}
+			return kResultTrue;
 		}
-		return kResultTrue;
+		catch (const io_error& error)
+		{
+			return kResultFalse;
+		}
 	}
 
 	tresult PLUGIN_API getState (IBStream* state) override
 	{
-		IBStreamer s (state, kLittleEndian);
-		s.writeInt32 (stateID);
-		s.writeInt32 (stateVersion);
-		s.writeDouble (editorZoomFactor);
-		return kResultTrue;
+		using namespace vst3utils;
+		try
+		{
+			auto s = make_byte_order_stream<byte_order::little_endian, true> (state);
+			s << stateID;
+			s << stateVersion;
+			s << editorZoomFactor;
+			return kResultTrue;
+		}
+		catch (const io_error& error)
+		{
+			return kResultFalse;
+		}
 	}
 
 	void createParameters ()
@@ -152,34 +168,50 @@ std::optional<SupaPhaserParameters> loadSupaPhaserState (Steinberg::IBStream* st
 												 asIndex (SupaPhaserParam::Bypass)))
 		return {result};
 
-	IBStreamer s (stream, kLittleEndian);
-	int32 id;
-	if (!s.readInt32 (id) || id != stateID)
-		return {};
-	int32 version;
-	if (!s.readInt32 (version) || version > stateVersion) // future build?
-		return {};
-	for (auto& p : result)
+	using namespace vst3utils;
+	try
 	{
-		double value;
-		if (!s.readDouble (value))
+		auto s = make_byte_order_stream<byte_order::little_endian, true> (stream);
+		int32 i32;
+		s >> i32;
+		if (i32 != stateID)
 			return {};
-		p.set (value);
+		s >> i32;
+		if (i32 > stateVersion)
+			return {};
+		for (auto& p : result)
+		{
+			double value;
+			s >> value;
+			p.set (value);
+		}
+		return {result};
 	}
-	return {result};
+	catch (const io_error& error)
+	{
+		return {};
+	}
 }
 
 //------------------------------------------------------------------------
 bool saveSupaPhaserState (const SupaPhaserParameters& parameter, Steinberg::IBStream* stream)
 {
-	IBStreamer s (stream, kLittleEndian);
-	s.writeInt32 (stateID);
-	s.writeInt32 (stateVersion);
-	for (const auto& p : parameter)
+	using namespace vst3utils;
+	try
 	{
-		s.writeDouble (p.get ());
+		auto s = make_byte_order_stream<byte_order::little_endian, true> (stream);
+		s << stateID;
+		s << stateVersion;
+		for (const auto& p : parameter)
+		{
+			s << p.get ();
+		}
+		return true;
 	}
-	return true;
+	catch (const io_error& error)
+	{
+		return false;
+	}
 }
 
 //------------------------------------------------------------------------
