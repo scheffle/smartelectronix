@@ -1,4 +1,5 @@
 #include "CrazyIvanCommon.h"
+#include "../vst3/loadvst2state.h"
 #include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "vst3utils/parameter.h"
@@ -67,12 +68,19 @@ FUnknown* createCrazyIvanController (void*)
 }
 
 //------------------------------------------------------------------------
-static constexpr int32 stateID = 'stri';
+static constexpr int32 stateID = 'CRZY';
 static constexpr int32 stateVersion = 1;
 
 //------------------------------------------------------------------------
 std::optional<CrazyIvanParameters> loadCrazyIvanState (Steinberg::IBStream* stream)
 {
+	if (!stream)
+		return {};
+
+	CrazyIvanParameters result;
+	if (loadVst2State<CrazyIvanParam, stateID> (*stream, result, asIndex (CrazyIvanParam::Bypass)))
+		return {result};
+
 	IBStreamer s (stream, kLittleEndian);
 	int32 id;
 	if (!s.readInt32 (id) || id != stateID)
@@ -80,7 +88,6 @@ std::optional<CrazyIvanParameters> loadCrazyIvanState (Steinberg::IBStream* stre
 	int32 version;
 	if (!s.readInt32 (version) || version > stateVersion) // future build?
 		return {};
-	CrazyIvanParameters result;
 	for (auto& p : result)
 	{
 		double value;

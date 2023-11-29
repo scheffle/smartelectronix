@@ -1,5 +1,6 @@
 
 #include "SmexoscopeCommon.h"
+#include "../vst3/loadvst2state.h"
 #include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/utility/dataexchange.h"
 #include "public.sdk/source/vst/utility/systemtime.h"
@@ -758,12 +759,20 @@ FUnknown* createSmexoscopeController (void*)
 }
 
 //------------------------------------------------------------------------
-static constexpr int32 stateID = 'h2o ';
+static constexpr int32 stateID = 'osX2';
 static constexpr int32 stateVersion = 1;
 
 //------------------------------------------------------------------------
 std::optional<SmexoscopeParameters> loadSmexoscopeState (Steinberg::IBStream* stream)
 {
+	if (!stream)
+		return {};
+
+	SmexoscopeParameters result;
+	if (loadVst2State<SmexoscopeParam, stateID> (*stream, result,
+												 asIndex (SmexoscopeParam::Bypass)))
+		return {result};
+
 	IBStreamer s (stream, kLittleEndian);
 	int32 id;
 	if (!s.readInt32 (id) || id != stateID)
@@ -771,7 +780,6 @@ std::optional<SmexoscopeParameters> loadSmexoscopeState (Steinberg::IBStream* st
 	int32 version;
 	if (!s.readInt32 (version) || version > stateVersion) // future build?
 		return {};
-	SmexoscopeParameters result;
 	for (auto& p : result)
 	{
 		double value;

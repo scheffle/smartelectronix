@@ -1,4 +1,5 @@
 #include "SupaTriggerCommon.h"
+#include "../vst3/loadvst2state.h"
 #include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "vst3utils/parameter.h"
@@ -66,12 +67,20 @@ FUnknown* createSupaTriggerController (void*)
 }
 
 //------------------------------------------------------------------------
-static constexpr int32 stateID = 'stri';
+static constexpr int32 stateID = 'GLTC';
 static constexpr int32 stateVersion = 1;
 
 //------------------------------------------------------------------------
 std::optional<SupaTriggerParameters> loadSupaTriggerState (Steinberg::IBStream* stream)
 {
+	if (!stream)
+		return {};
+
+	SupaTriggerParameters result;
+	if (loadVst2State<SupaTriggerParam, stateID> (*stream, result,
+												  asIndex (SupaTriggerParam::Bypass)))
+		return {result};
+
 	IBStreamer s (stream, kLittleEndian);
 	int32 id;
 	if (!s.readInt32 (id) || id != stateID)
@@ -79,7 +88,6 @@ std::optional<SupaTriggerParameters> loadSupaTriggerState (Steinberg::IBStream* 
 	int32 version;
 	if (!s.readInt32 (version) || version > stateVersion) // future build?
 		return {};
-	SupaTriggerParameters result;
 	for (auto& p : result)
 	{
 		double value;

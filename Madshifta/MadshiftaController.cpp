@@ -1,5 +1,6 @@
 
 #include "MadshiftaCommon.h"
+#include "../vst3/loadvst2state.h"
 #include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "public.sdk/source/vst/vsthelpers.h"
@@ -110,12 +111,19 @@ FUnknown* createMadshiftaController (void*)
 }
 
 //------------------------------------------------------------------------
-static constexpr int32 stateID = 'mads';
+static constexpr int32 stateID = 'TBMS';
 static constexpr int32 stateVersion = 1;
 
 //------------------------------------------------------------------------
 std::optional<MadshiftaParameters> loadMadshiftaState (Steinberg::IBStream* stream)
 {
+	if (!stream)
+		return {};
+
+	MadshiftaParameters result;
+	if (loadVst2State<MadshiftaParam, stateID> (*stream, result, asIndex (MadshiftaParam::Bypass)))
+		return {result};
+
 	IBStreamer s (stream, kLittleEndian);
 	int32 id;
 	if (!s.readInt32 (id) || id != stateID)
@@ -123,7 +131,6 @@ std::optional<MadshiftaParameters> loadMadshiftaState (Steinberg::IBStream* stre
 	int32 version;
 	if (!s.readInt32 (version) || version > stateVersion) // future build?
 		return {};
-	MadshiftaParameters result;
 	for (auto& p : result)
 	{
 		double value;

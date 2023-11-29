@@ -9,6 +9,7 @@ not, see <https://www.gnu.org/licenses/>. */
 
 #include "MultiStateButton.h"
 #include "SupaPhaserCommon.h"
+#include "../vst3/loadvst2state.h"
 #include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "public.sdk/source/vst/vsthelpers.h"
@@ -137,12 +138,20 @@ FUnknown* createSupaPhaserController (void*)
 }
 
 //------------------------------------------------------------------------
-static constexpr int32 stateID = 'spsi';
+static constexpr int32 stateID = 'ASuP';
 static constexpr int32 stateVersion = 1;
 
 //------------------------------------------------------------------------
 std::optional<SupaPhaserParameters> loadSupaPhaserState (Steinberg::IBStream* stream)
 {
+	if (!stream)
+		return {};
+
+	SupaPhaserParameters result;
+	if (loadVst2State<SupaPhaserParam, stateID> (*stream, result,
+												 asIndex (SupaPhaserParam::Bypass)))
+		return {result};
+
 	IBStreamer s (stream, kLittleEndian);
 	int32 id;
 	if (!s.readInt32 (id) || id != stateID)
@@ -150,7 +159,6 @@ std::optional<SupaPhaserParameters> loadSupaPhaserState (Steinberg::IBStream* st
 	int32 version;
 	if (!s.readInt32 (version) || version > stateVersion) // future build?
 		return {};
-	SupaPhaserParameters result;
 	for (auto& p : result)
 	{
 		double value;

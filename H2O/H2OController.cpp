@@ -1,5 +1,6 @@
 
 #include "H2OCommon.h"
+#include "../vst3/loadvst2state.h"
 #include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/utility/stringconvert.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
@@ -161,12 +162,19 @@ FUnknown* createH2OController (void*)
 }
 
 //------------------------------------------------------------------------
-static constexpr int32 stateID = 'h2o ';
+static constexpr int32 stateID = 'H2OF';
 static constexpr int32 stateVersion = 1;
 
 //------------------------------------------------------------------------
 std::optional<H2OParameters> loadH2OState (Steinberg::IBStream* stream)
 {
+	if (!stream)
+		return {};
+
+	H2OParameters result;
+	if (loadVst2State<H2OParam, stateID> (*stream, result, asIndex (H2OParam::Bypass)))
+		return {result};
+
 	IBStreamer s (stream, kLittleEndian);
 	int32 id;
 	if (!s.readInt32 (id) || id != stateID)
@@ -174,7 +182,6 @@ std::optional<H2OParameters> loadH2OState (Steinberg::IBStream* stream)
 	int32 version;
 	if (!s.readInt32 (version) || version > stateVersion) // future build?
 		return {};
-	H2OParameters result;
 	for (auto& p : result)
 	{
 		double value;
