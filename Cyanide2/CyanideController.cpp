@@ -1,10 +1,10 @@
 #include "CyanideAlgo.h"
 #include "Preview.h"
 #include "ShaperView.h"
-#include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/utility/stringconvert.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "public.sdk/source/vst/vsthelpers.h"
+#include "vst3utils/byteorder_stream.h"
 #include "vst3utils/parameter.h"
 #include "vst3utils/string_conversion.h"
 #include "vstgui/lib/iviewlistener.h"
@@ -79,52 +79,67 @@ struct CyanideController final : EditControllerEx1,
 
 	tresult PLUGIN_API setState (IBStream* state) override
 	{
-		IBStreamer s (state, kLittleEndian);
-		int32 value;
-		if (!s.readInt32 (value) || value != stateID)
-			return kResultFalse;
-		if (!s.readInt32 (value) || value > stateVersion)
-			return kResultFalse; // from future build???
-		if (!s.readInt32 (value))
-			return kResultFalse;
-		for (auto index = 0; index < value; ++index)
+		using namespace vst3utils;
+		try
 		{
-			int32 pId;
-			if (!s.readInt32 (pId))
+			auto s = make_byte_order_stream<byte_order::little_endian, true> (state);
+			int32 value;
+			s >> value;
+			if (value != stateID)
 				return kResultFalse;
-			double plain;
-			if (!s.readDouble (plain))
-				return kResultFalse;
-			if (auto param = uiParameters.getParameter (pId))
+			s >> value;
+			if (value > stateVersion)
+				return kResultFalse; // from future build???
+			double zoomFactor;
+			s >> zoomFactor;
+			s >> value;
+			for (auto index = 0; index < value; ++index)
 			{
-				auto norm = param->toNormalized (plain);
-				param->setNormalized (norm);
+				int32 pId;
+				s >> pId;
+				double plain;
+				s >> plain;
+				if (auto param = uiParameters.getParameter (pId))
+				{
+					auto norm = param->toNormalized (plain);
+					param->setNormalized (norm);
+				}
 			}
+			if (Helpers::isProjectState (state) == kResultTrue)
+			{
+				editorZoomFactor = zoomFactor;
+			}
+			return kResultTrue;
 		}
-		if (Helpers::isProjectState (state) == kResultTrue)
+		catch (const io_error& error)
 		{
-			double zf;
-			if (s.readDouble (zf))
-				editorZoomFactor = zf;
+			return kResultFalse;
 		}
-		return kResultTrue;
 	}
 
 	tresult PLUGIN_API getState (IBStream* state) override
 	{
-		IBStreamer s (state, kLittleEndian);
-		s.writeInt32 (stateID);
-		s.writeInt32 (stateVersion);
-		s.writeInt32 (uiParameters.getParameterCount ());
-		for (auto index = 0; index < uiParameters.getParameterCount (); ++index)
+		using namespace vst3utils;
+		try
 		{
-			auto param = uiParameters.getParameterByIndex (index);
-			auto plain = param->toPlain (param->getNormalized ());
-			s.writeInt32 (param->getInfo ().id);
-			s.writeDouble (plain);
+			auto s = make_byte_order_stream<byte_order::little_endian, true> (state);
+			s << stateID;
+			s << stateVersion;
+			s << editorZoomFactor;
+			s << uiParameters.getParameterCount ();
+			for (auto index = 0; index < uiParameters.getParameterCount (); ++index)
+			{
+				auto param = uiParameters.getParameterByIndex (index);
+				auto plain = param->toPlain (param->getNormalized ());
+				s << param->getInfo ().id;
+				s << plain;
+			}
+			return kResultTrue;
 		}
-		s.writeDouble (editorZoomFactor);
-		return kResultTrue;
+		catch (const io_error& error)
+		{
+			return kResultFalse;
+		}
 	}
 
 	Vst::Parameter* getParameterObject (ParamID tag) override
@@ -373,56 +388,68 @@ static constexpr int32 stateVersion = 1;
 std::optional<std::pair<CyanideParameters, SplinePointDataSet>>
 	loadCyanideState (Steinberg::IBStream* stream)
 {
-	IBStreamer s (stream, kLittleEndian);
-	int32 id;
-	if (!s.readInt32 (id) || id != stateID)
-		return {};
-	int32 version;
-	if (!s.readInt32 (version) || version > stateVersion) // future build?
-		return {};
-	int32 numParams;
-	if (!s.readInt32 (numParams))
-		return {};
 	CyanideParameters parameters;
-	for (auto& p : parameters)
-	{
-		double value;
-		if (!s.readDouble (value))
-			return {};
-		p.set (value);
-	}
 	SplinePointDataSet data;
-	if (!s.readInt32 (data.numPoints))
-		return {};
-	for (auto& point : data.points)
+
+	using namespace vst3utils;
+	try
 	{
-		if (!s.readDouble (point.x))
+		auto s = make_byte_order_stream<byte_order::little_endian, true> (stream);
+		int32 i32;
+		s >> i32;
+		if (i32 != stateID)
 			return {};
-		if (!s.readDouble (point.y))
+		s >> i32;
+		if (i32 > stateVersion)
 			return {};
+		for (auto& p : parameters)
+		{
+			double value;
+			s >> value;
+			p.set (value);
+		}
+		s >> data.numPoints;
+		for (auto& point : data.points)
+		{
+			s >> point.x;
+			s >> point.y;
+		}
+
+		return {{parameters, data}};
 	}
-	return {{parameters, data}};
+	catch (const io_error& error)
+	{
+		return {};
+	}
 }
 
 //------------------------------------------------------------------------
 bool saveCyanideState (const CyanideParameters& parameter, const SplinePointDataSet& data,
 					   Steinberg::IBStream* stream)
 {
-	IBStreamer s (stream, kLittleEndian);
-	s.writeInt32 (stateID);
-	s.writeInt32 (stateVersion);
-	s.writeInt32u (static_cast<uint32> (parameter.size ()));
-	for (const auto& p : parameter)
+	using namespace vst3utils;
+	try
 	{
-		s.writeDouble (p.get ());
+		auto s = make_byte_order_stream<byte_order::little_endian, true> (stream);
+		s << stateID;
+		s << stateVersion;
+		for (const auto& p : parameter)
+		{
+			s << p.get ();
+		}
+		s << data.numPoints;
+		for (const auto& point : data.points)
+		{
+			s << point.x;
+			s << point.y;
+		}
+
+		return true;
 	}
-	s.writeInt32 (data.numPoints);
-	for (const auto& point : data.points)
+	catch (const io_error& error)
 	{
-		s.writeDouble (point.x);
-		s.writeDouble (point.y);
+		return false;
 	}
-	return true;
 }
 
 //------------------------------------------------------------------------
