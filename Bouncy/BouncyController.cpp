@@ -1,7 +1,7 @@
 #include "BouncyCommon.h"
+#include "../vst3/loadvst2state.h"
 #include "base/source/fstreamer.h"
 #include "public.sdk/source/vst/utility/stringconvert.h"
-#include "public.sdk/source/vst/utility/vst2persistence.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "vst3utils/parameter.h"
 #include "vst3utils/string_conversion.h"
@@ -63,52 +63,19 @@ FUnknown* createBouncyController (void*)
 }
 
 //------------------------------------------------------------------------
-static constexpr int32 stateID = 'bncy';
+static constexpr int32 stateID = 'BNCY';
 static constexpr int32 stateVersion = 1;
-
-//------------------------------------------------------------------------
-template<typename Proc>
-bool revertStreamOnFailure (Steinberg::IBStream& stream, Proc p)
-{
-	Steinberg::int64 startPos {};
-	if (stream.tell (&startPos) != kResultTrue)
-		return false;
-	if (!p ())
-	{
-		stream.seek (startPos, Steinberg::IBStream::kIBSeekSet);
-		return false;
-	}
-	return true;
-}
 
 //------------------------------------------------------------------------
 std::optional<BouncyParameters> loadBouncyState (Steinberg::IBStream* stream)
 {
 	if (!stream)
 		return {};
+
 	BouncyParameters result;
-	if (revertStreamOnFailure (*stream, [&] () {
-			if (auto vst2State = VST3::tryVst2StateLoad (*stream, {'BNCY'}))
-			{
-				if (vst2State->programs.empty () ||
-					vst2State->programs[vst2State->currentProgram].values.empty ())
-					return false; // not compatible
-				result[BouncyParam::Bypass] = vst2State->isBypassed ? 1. : 0.;
-				uint32_t pId = asIndex (BouncyParam::MaxDelay);
-				for (auto& value : vst2State->programs[vst2State->currentProgram].values)
-				{
-					if (pId >= asIndex (BouncyParam::Bypass))
-						return false; // not compatible
-					result[pId] = value;
-					++pId;
-				}
-				return true;
-			}
-			return false;
-		}))
-	{
+	if (loadVst2State<BouncyParam, stateID> (*stream, result, asIndex (BouncyParam::Bypass)))
 		return {result};
-	}
+
 	IBStreamer s (stream, kLittleEndian);
 	int32 id;
 	if (!s.readInt32 (id) || id != stateID)

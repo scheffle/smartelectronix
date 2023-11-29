@@ -38,6 +38,7 @@ add_subdirectory(SupaTrigga)
 
 smtg_add_vst3plugin(Bram-Smartelectronix
 	vst3/factory.cpp
+	vst3/loadvst2state.h
 )
 
 smtg_target_add_plugin_resources(Bram-Smartelectronix
