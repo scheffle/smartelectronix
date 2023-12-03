@@ -92,11 +92,7 @@ std::optional<CrazyIvanParameters> loadCrazyIvanState (Steinberg::IBStream* stre
 		s >> i32;
 		if (i32 > stateVersion)
 			return {};
-		for (auto& p : result)
-		{
-			double value;
-			s >> p;
-		}
+		s.read (result.data (), result.size ());
 		return {result};
 	}
 	catch (const io_error& error)
@@ -115,10 +111,7 @@ bool saveCrazyIvanState (const CrazyIvanParameters& parameter, Steinberg::IBStre
 		auto s = make_byte_order_stream<byte_order::little_endian, true> (stream);
 		s << stateID;
 		s << stateVersion;
-		for (const auto& p : parameter)
-		{
-			s << p;
-		}
+		s.write (parameter.data (), parameter.size ());
 		return true;
 	}
 	catch (const io_error& error)
