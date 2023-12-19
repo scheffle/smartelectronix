@@ -20,7 +20,8 @@ struct SupaTriggerProcessor final : AudioEffect
 	{
 		setControllerClass (SupaTriggerControllerUID);
 		for (auto index = 0u; index < parameter.size (); ++index)
-			parameter[index].set (supaTriggaParameterDescriptions[index].default_normalized);
+			parameter[index].set_flushed (
+				supaTriggaParameterDescriptions[index].default_normalized);
 
 		processContextRequirements.needBarPositionMusic ()
 			.needProjectTimeMusic ()

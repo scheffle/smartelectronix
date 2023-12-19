@@ -28,7 +28,8 @@ struct SupaPhaserProcessor final : AudioEffect
 	{
 		setControllerClass (SupaPhaserControllerUID);
 		for (auto index = 0u; index < parameter.size (); ++index)
-			parameter[index].set (supaPhaserParameterDescriptions[index].default_normalized);
+			parameter[index].set_flushed (
+				supaPhaserParameterDescriptions[index].default_normalized);
 	}
 
 	tresult PLUGIN_API initialize (FUnknown* context) override

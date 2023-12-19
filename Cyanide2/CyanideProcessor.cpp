@@ -23,7 +23,7 @@ struct CyanideProcessor final : AudioEffect
 	{
 		setControllerClass (CyanideControllerUID);
 		for (auto index = 0u; index < parameter.size (); ++index)
-			parameter[index].set (cyanideParameterDescriptions[index].default_normalized);
+			parameter[index].set_flushed (cyanideParameterDescriptions[index].default_normalized);
 	}
 
 	tresult PLUGIN_API initialize (FUnknown* context) override

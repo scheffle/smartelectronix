@@ -20,7 +20,7 @@ struct MadshiftaProcessor final : AudioEffect
 	{
 		setControllerClass (MadshiftaControllerUID);
 		for (auto index = 0u; index < parameter.size (); ++index)
-			parameter[index].set (madshiftaParameterDescriptions[index].default_normalized);
+			parameter[index].set_flushed (madshiftaParameterDescriptions[index].default_normalized);
 	}
 
 	tresult PLUGIN_API initialize (FUnknown* context) override
