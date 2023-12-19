@@ -29,6 +29,9 @@ struct MadshiftaAlgo : Madshifta
 			std::fill (buffer[c].begin (), buffer[c].end (), 0.);
 			std::fill (delay[c].begin (), delay[c].end (), 0.);
 		}
+		std::fill (old1.begin (), old1.end (), 0.);
+		std::fill (old2.begin (), old2.end (), 0.);
+		std::fill (last.begin (), last.end (), 0.);
 	}
 
 	void noteOn (uint8_t pitch)
