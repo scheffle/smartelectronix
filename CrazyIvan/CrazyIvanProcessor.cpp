@@ -6,6 +6,7 @@
 #include "public.sdk/source/vst/vstaudioeffect.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
+#include <memory>
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {

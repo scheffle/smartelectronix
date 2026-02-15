@@ -14,6 +14,7 @@ not, see <https://www.gnu.org/licenses/>. */
 #include "public.sdk/source/vst/utility/sampleaccurate.h"
 #include "public.sdk/source/vst/vstaudioeffect.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
+#include <memory>
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {

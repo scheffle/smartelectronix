@@ -3,6 +3,7 @@
 #pragma once
 
 #include "public.sdk/source/vst/utility/vst2persistence.h"
+#include <stdexcept>
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {

@@ -4,6 +4,7 @@
 #include "SupaTriggerCommon.h"
 
 #include <cmath>
+#include <ctime>
 
 //------------------------------------------------------------------------
 namespace SmartElectronix {
