@@ -11,6 +11,10 @@ The new VST3 plug-ins support the following VST3 features:
 
 The UI was rebuild via a modern version of VSTGUI.
 
+This port follows the golden rules of audio programming:
+No memory allocation, no I/O, no locks and no system function with unpredictable running time are used in the realtime audio execution path.
+So you should be able to use them with very low block sizes without glitches.
+
 This code is based on the GPL code of the original release by bram.
 So this code has no dual-license scheme. If you want to use the code outside of the GPL please get in touch with bram.
 
