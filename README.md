@@ -6,7 +6,6 @@ The algorithm of the plug-ins were isolated and freed from the VST2 plug-in API 
 The algorithms were then used to build VST3 plug-ins from scratch.
 The new VST3 plug-ins support the following VST3 features:
 - [Improved performance with the Silence Flag](https://steinbergmedia.github.io/vst3_dev_portal/pages/Main+benefits+of+VST+3/Index.html#1-improved-performance-with-the-silence-flag)
-- [Sample accurate automation](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical+Documentation/Parameters+Automation/Index.html)
 - [Mouse over support](https://steinbergmedia.github.io/vst3_dev_portal/pages/Main+benefits+of+VST+3/Index.html#6-mouse-over-support)
 - [Context menu support](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical+Documentation/Change+History/3.5.0/IComponentHandler3.html)
 
