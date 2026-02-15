@@ -1,61 +1,83 @@
-# Bram @ Smartelectronix
-Open source versions of all bram @ smartelectronix plugins. 20 Years after woking on my first plugin I've decided to open source all these plugins. Consider a lot of this source code was written by a very inexperienced version of myself: it's kind of a mess!
+# Refactored bram @ smartelectronix plug-ins
 
-You can find the original smartelectronix pages here: http://bram.smartelectronix.com
+This repository contains the refactored plug-ins from [bram @ smartelectronix](https://github.com/bdejong/smartelectronix).
 
-## Donations
+The algorithm of the plug-ins were isolated and freed from the VST2 plug-in API dependency. 
+The algorithms were then used to build VST3 plug-ins from scratch.
+The new VST3 plug-ins support the following VST3 features:
+- [Improved performance with the Silence Flag](https://steinbergmedia.github.io/vst3_dev_portal/pages/Main+benefits+of+VST+3/Index.html#1-improved-performance-with-the-silence-flag)
+- [Sample accurate automation](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical+Documentation/Parameters+Automation/Index.html)
+- [Mouse over support](https://steinbergmedia.github.io/vst3_dev_portal/pages/Main+benefits+of+VST+3/Index.html#6-mouse-over-support)
+- [Context menu support](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical+Documentation/Change+History/3.5.0/IComponentHandler3.html)
 
-http://paypal.me/BramdeJong
+The UI was rebuild via a modern version of VSTGUI.
 
-## Downloads
+This code is based on the GPL code of the original release by bram.
+So this code has no dual-license scheme. If you want to use the code outside of the GPL please get in touch with bram.
 
-- Download the latest builds [here](https://dl.bintray.com/bdejong/Plugins/), hosted by [BinTray](http://bintray.com)
+# Converted plug-ins
 
-## Commerial non-GPL licensing
+* Bouncy
+* CrazyIvan
+* Cyanide2
+* H2O
+* Madshifta
+* Smexoscope
+* SupaPhaser
+* SupaTrigga
 
-All these plugins are available for licensing under a dual-license scheme. GPL for open source and non-GPL for commercial usage. For those people who want to collaborate on the project there is a [CLA](https://github.com/bdejong/smartelectronix/wiki/CLA).
+# Build
 
-# Building
-## macOS
-Prerequisites:
-- Install XCode
-- Install brew
+## Prerequisites
 
-After the checkout, run these commands:
-```bash
-brew update
-brew upgrade cmake
-git submodule update --init --recursive
-python get_steinberg_sdk.py
-cmake .
-make
-make test
+Required:
+
+* cmake 4.x
+* clang, gcc or msvc c++ compiler for your platform
+
+Optional (Will be downloaded by cmake otherwise)
+* [vst3sdk](https://github.com/steinbergmedia/vst3sdk)
+* [vst3utils](https://github.com/scheffle/vst3utils)
+
+## Building on Apple macOS
+
+You need to have Xcode installed on macOS. Building without Xcode is not supported.
+
+```
+% git clone https://github.com/scheffle/smartelectronix.git
+% cd smartelectronix
+% mkdir build
+% cmake -GXcode -DCMAKE_BUILD_TYPE=Release ../
+% cmake --build .
 ```
 
-## Windows
-Prerequisites:
-- Install Visual Studio 14 2015
-- Install python
+If you already have a clone of the VST3 SDK you can use the following `cmake` command instead to reduce downloads and harddisk space:
 
-After the checkout, run these commands in powershell:
-```posh
-git submodule update --init --recursive
-python get_steinberg_sdk.py
-.\build.ps1 -Verbose x86 Release
-ctest
-.\build.ps1 -Verbose x64 Release
-ctest
+`cmake -GXcode -Dvst3sdk_PATH=${PATH_TO_THE_VST3_SDK_REPO} ../`
+
+And if you have already a clone of the vst3utils repo you can use:
+
+`cmake -GXcode -Dvst3sdk_PATH=${PATH_TO_THE_VST3_SDK_REPO} -Dvst3utils_PATH={PATH_TO_THE_VST3UTILS_REPO} ../`
+
+## Building on Linux
+
+```
+% git clone https://github.com/scheffle/smartelectronix.git
+% cd smartelectronix
+% mkdir build
+% cmake -DCMAKE_BUILD_TYPE=Release ../
+% cmake --build .
 ```
 
-# Plugin list
-- **AnechoicRoomSimulator**: Silly 1st of April plugin
-- **Bitmurderer**: Unrelease plugin which can x-or and mess up bytes in the incoming audio. Even has a nice GUI, but was never finished...
-- **Bouncy**: Bouncing ball delay.
-- **CrazyIvan**: Insane feedback with distortion effect.
-- **Cyanide2**: Spline wave-shaper with oversampling.
-- **H2O**: Heavy pumping compressor.
-- **Madshifta**: Strange pitch-shifting and delay effect. A collaboration between me (original algorithm), TobyBear.de (translation to Delphi & UI), Sophia Poirier (translation to C++ and AU).
-- **OnePingOnly**: Simple ping-generating synth.
-- **S(m)exoscope**: Oscilloscope plugin that lets you retrigger the oscilloscope in a few different ways.
-- **SupaPhaser2**: Deep phaser.
-- **SupaTrigga**: Tempo-locked stuttering effect.
+If you already have a clone of the VST3 SDK you can use the following `cmake` command instead to reduce downloads and harddisk space:
+
+`cmake -Dvst3sdk_PATH=${PATH_TO_THE_VST3_SDK_REPO} ../`
+
+And if you have already a clone of the vst3utils repo you can use:
+
+`cmake -Dvst3sdk_PATH=${PATH_TO_THE_VST3_SDK_REPO} -Dvst3utils_PATH={PATH_TO_THE_VST3UTILS_REPO} ../`
+
+## Building on Microsoft Windows
+
+
+**After building the VST3 plug-ins should be available in all VST3 hosts.**
