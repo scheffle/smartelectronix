@@ -1,16 +1,8 @@
-cmake_minimum_required(VERSION 3.14.0)
+cmake_minimum_required(VERSION 4.0.0)
 
-set(CMAKE_OSX_DEPLOYMENT_TARGET 10.14 CACHE STRING "")
+include(FetchContent)
 
-set(vst3sdk_PATH "../vst3sdk" CACHE PATH "VST3 SDK Installation")
-set(vst3utils_PATH "../vst3utils" CACHE PATH "Path to vst3utils")
-
-if(NOT vst3sdk_PATH)
-    message(FATAL_ERROR "You need to provide the path to the VST3 SDK via the variable vst3sdk_PATH !")
-endif()
-if(NOT vst3utils_PATH)
-    message(FATAL_ERROR "You need to provide the path to vst3utils via the variable vst3utils_PATH !")
-endif()
+set(CMAKE_OSX_DEPLOYMENT_TARGET 11 CACHE STRING "")
 
 project(Smartelectronix VERSION 1.0.0)
 
@@ -20,12 +12,41 @@ set(SMTG_ENABLE_VSTGUI_SUPPORT 1)
 set(VSTGUI_ENABLE_DEPRECATED_METHODS 0)
 set(VSTGUI_ENABLE_OPENGL_SUPPORT 0)
 set(VSTGUI_ENABLE_XMLPARSER 0)
+set(VSTGUI_UISCRIPTING 0)
+set(VSTGUI_STANDALONE 0)
 set(SMTG_CXX_STANDARD 17)
 
-add_subdirectory("${vst3sdk_PATH}" ${PROJECT_BINARY_DIR}/vst3sdk)
-smtg_enable_vst3_sdk()
+set(vst3sdk_PATH "" CACHE PATH "VST3 SDK Installation")
+set(vst3utils_PATH "" CACHE PATH "Path to vst3utils")
 
-add_subdirectory("${vst3utils_PATH}" ${PROJECT_BINARY_DIR}/vst3utils)
+if(NOT vst3sdk_PATH)
+	FetchContent_Declare(
+		vst3sdk
+		GIT_REPOSITORY https://github.com/steinbergmedia/vst3sdk.git
+		GIT_TAG v3.8.0_build_66
+		GIT_SHALLOW true
+	)
+	
+	FetchContent_MakeAvailable(vst3sdk)
+	set(vst3sdk_PATH "${vst3sdk_SOURCE_DIR}")
+else()
+	add_subdirectory("${vst3sdk_PATH}" ${PROJECT_BINARY_DIR}/vst3sdk)
+endif()
+if(NOT vst3utils_PATH)
+	FetchContent_Declare(
+		vst3utils
+		GIT_REPOSITORY https://github.com/scheffle/vst3utils.git
+		GIT_TAG v1.2.0
+		GIT_SHALLOW true
+	)
+	
+	FetchContent_MakeAvailable(vst3utils)
+	set(vst3utils_PATH "${vst3utils_SOURCE_DIR}")
+else()
+	add_subdirectory("${vst3utils_PATH}" ${PROJECT_BINARY_DIR}/vst3utils)
+endif()
+
+smtg_enable_vst3_sdk()
 
 add_subdirectory(Bouncy)
 add_subdirectory(CrazyIvan)
@@ -39,6 +60,7 @@ add_subdirectory(SupaTrigga)
 smtg_add_vst3plugin(Bram-Smartelectronix
 	vst3/factory.cpp
 	vst3/loadvst2state.h
+	README.md
 )
 
 smtg_target_add_plugin_resources(Bram-Smartelectronix
@@ -75,3 +97,6 @@ target_link_libraries(Bram-Smartelectronix PRIVATE
 	SupaPhaser
 	SupaTrigga
 )
+
+set(VS_STARTUP_PROJECT Bram-Smartelectronix)
+set_target_properties(Bram-Smartelectronix PROPERTIES XCODE_GENERATE_SCHEME YES)
